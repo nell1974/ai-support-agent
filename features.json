@@ -77,6 +77,20 @@
     "passes": false
   },
   {
+    "id": "conversation-repeated-question",
+    "milestone": 4,
+    "description": "Test conversation: when a customer repeats a question, the agent answers that question or escalates instead of repeating its last reply",
+    "test": null,
+    "passes": false
+  },
+  {
+    "id": "conversation-human-request",
+    "milestone": 4,
+    "description": "Test conversation: when a customer asks for a human, the agent hands over on the first request with a summary",
+    "test": null,
+    "passes": false
+  },
+  {
     "id": "performance-dashboard",
     "milestone": 5,
     "description": "The Agent Performance Dashboard shows resolution, escalation, error, cost and time metrics",
