@@ -17,8 +17,15 @@
     "id": "backend-api",
     "milestone": 1,
     "description": "A REST API exposes accounts, export jobs, sync jobs, SSO settings, API requests and logs",
-    "test": null,
-    "passes": false
+    "test": "test/api.test.ts",
+    "passes": true
+  },
+  {
+    "id": "service-status",
+    "milestone": 1,
+    "description": "The API reports the platform-wide health of each service",
+    "test": "test/api.test.ts",
+    "passes": true
   },
   {
     "id": "agent-tool-loop",

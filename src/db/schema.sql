@@ -70,4 +70,12 @@ CREATE TABLE IF NOT EXISTS logs (
   CHECK (level != 'error' OR error_code IS NOT NULL)
 ) STRICT;
 
+-- Platform-wide health, not customer data, so it has no account_id.
+CREATE TABLE IF NOT EXISTS service_status (
+  service    TEXT PRIMARY KEY CHECK (service IN ('exports', 'sync', 'auth', 'api', 'dashboard')),
+  status     TEXT NOT NULL CHECK (status IN ('operational', 'degraded', 'outage')),
+  message    TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+) STRICT;
+
 CREATE INDEX IF NOT EXISTS logs_by_account ON logs (account_id, created_at);

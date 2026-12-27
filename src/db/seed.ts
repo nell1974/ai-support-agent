@@ -3,7 +3,7 @@ import type { DatabaseSync } from "node:sqlite";
 type Row = Record<string, string | number | null>;
 
 /** Children come before parents, so rows can be deleted without breaking references. */
-export const TABLES = ["logs", "api_requests", "sso_configs", "sync_jobs", "export_jobs", "users", "accounts"];
+export const TABLES = ["service_status", "logs", "api_requests", "sso_configs", "sync_jobs", "export_jobs", "users", "accounts"];
 
 function insert(db: DatabaseSync, table: string, rows: Row[]): void {
   for (const row of rows) {
@@ -41,6 +41,11 @@ export function seed(db: DatabaseSync, now: Date): void {
       { id: "usr_leo", account_id: "acc_pixel", name: "Leo Marsh", email: "leo@pixel.example", role: "admin" },
       { id: "usr_ada", account_id: "acc_copper", name: "Ada Quill", email: "ada@copper.example", role: "admin" },
     ]);
+
+    // Every service is healthy, so no scenario can be explained by an outage.
+    insert(db, "service_status", ["exports", "sync", "auth", "api", "dashboard"].map((service) => (
+      { service, status: "operational", message: "No known incidents", updated_at: ago(5) }
+    )));
 
     // Scenario 1: an export is stuck because one attachment exceeded the time limit.
     insert(db, "export_jobs", [

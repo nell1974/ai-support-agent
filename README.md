@@ -16,6 +16,28 @@ npm install
 npm run check
 ```
 
+## Run the API
+
+```sh
+npm run seed
+npm start
+```
+
+The API is read-only and listens on `http://127.0.0.1:3000`.
+
+| Path | Returns | Filters |
+|---|---|---|
+| `/accounts/:id` | One account | |
+| `/accounts/:id/export-jobs` | Export jobs | `status` |
+| `/accounts/:id/sync-jobs` | Sync jobs | `status` |
+| `/accounts/:id/api-requests` | API requests the customer sent | `status` |
+| `/accounts/:id/logs` | Logs | `service`, `level`, `ref_id` |
+| `/accounts/:id/sso` | SSO settings | |
+| `/service-status` | Health of each Parcelwren service | `service` |
+
+Account lists are newest first and accept `limit` (default 50, at most 200). Add an
+id to the path of a job or API request to get only that one.
+
 ## How it is built
 
 The project is developed with Claude Code. Every change goes through a pull request
