@@ -56,6 +56,26 @@ test("scenario 5: revenue totals differ and no error explains it", () => {
   assert.deepEqual(logs("acc_copper", "error"), []);
 });
 
+test("scenario 6: a retry with a longer timeout stopped on the same file", () => {
+  const first = one("SELECT * FROM export_jobs WHERE account_id = 'acc_marlow' AND retry_of IS NULL");
+  const retry = one("SELECT * FROM export_jobs WHERE account_id = 'acc_marlow' AND retry_of IS NOT NULL");
+  assert.equal(retry.retry_of, first.id);
+  assert.ok(Number(retry.attachment_timeout_s) > Number(first.attachment_timeout_s));
+  assert.ok(String(retry.created_at) > String(first.updated_at));
+
+  const files = [first, retry].map((job) => {
+    assert.equal(job.status, "processing");
+    assert.equal(job.progress, 96);
+    const error = one("SELECT * FROM logs WHERE ref_id = ? AND level = 'error'", String(job.id));
+    assert.equal(error.error_code, "ATTACHMENT_TIMEOUT");
+    assert.equal(error.created_at, job.updated_at);
+    const [, file, limit] = /^Attachment (\S+) exceeded the (\d+) s/.exec(String(error.message))!;
+    assert.equal(Number(limit), job.attachment_timeout_s);
+    return file;
+  });
+  assert.equal(files[0], files[1]);
+});
+
 test("seeding again replaces the data instead of duplicating it", () => {
   const count = () => one("SELECT count(*) AS n FROM logs").n;
   const before = count();
@@ -72,7 +92,7 @@ test("the database rejects data for an account that does not exist", () => {
 
 test("every error log has an error code", () => {
   const codes = all("SELECT error_code FROM logs WHERE level = 'error' ORDER BY error_code").map((row) => row.error_code);
-  assert.deepEqual(codes, ["ATTACHMENT_TIMEOUT", "SAML_AUDIENCE_MISMATCH"]);
+  assert.deepEqual(codes, ["ATTACHMENT_TIMEOUT", "ATTACHMENT_TIMEOUT", "ATTACHMENT_TIMEOUT", "SAML_AUDIENCE_MISMATCH"]);
   assert.throws(
     () => db.exec("INSERT INTO logs (account_id, service, level, message, created_at) VALUES ('acc_pixel', 'api', 'error', 'x', 'x')"),
     /CHECK/,
