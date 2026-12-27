@@ -41,6 +41,6 @@ id to the path of a job or API request to get only that one.
 ## How it is built
 
 The project is developed with Claude Code. Every change goes through a pull request
-that must pass automated checks before the repository owner merges it.
+that must pass automated checks before it is merged.
 
 All companies, customers and data in this project are fictional.

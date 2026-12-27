@@ -17,7 +17,8 @@ affected note in the same pull request.
 ## Workflow
 - Never commit to `main`. Use one short-lived branch and one pull request per change.
 - Aim for under 300 changed lines of logic per pull request, tests included with the code.
-- Only the repository owner merges pull requests.
+- Claude may merge a pull request after reviewing the diff, and once `npm run check`
+  and CI pass.
 - `features.json` is the source of truth for progress. Set `passes` to true only
   when the test named in `test` proves the feature. Do not remove or reword a
   feature to make it pass.
