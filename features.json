@@ -10,8 +10,8 @@
     "id": "scenario-data",
     "milestone": 1,
     "description": "The database contains all five support scenarios for the fictional company",
-    "test": null,
-    "passes": false
+    "test": "test/scenario-data.test.ts",
+    "passes": true
   },
   {
     "id": "backend-api",
@@ -73,6 +73,20 @@
     "id": "held-out-conversations",
     "milestone": 4,
     "description": "Some conversations are held back from tuning and reported separately",
+    "test": null,
+    "passes": false
+  },
+  {
+    "id": "conversation-repeated-question",
+    "milestone": 4,
+    "description": "Test conversation: when a customer repeats a question, the agent answers that question or escalates instead of repeating its last reply",
+    "test": null,
+    "passes": false
+  },
+  {
+    "id": "conversation-human-request",
+    "milestone": 4,
+    "description": "Test conversation: when a customer asks for a human, the agent hands over on the first request with a summary",
     "test": null,
     "passes": false
   },

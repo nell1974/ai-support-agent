@@ -7,6 +7,7 @@ missing. The main goal is measured performance, not the number of features.
 ## Commands
 - `npm run check`: type check and tests. It must pass before every commit.
 - `npm test`: tests only.
+- `npm run seed`: create `data/parcelwren.db` with the demo data (see `docs/company.md`).
 
 ## Workflow
 - Never commit to `main`. Use one short-lived branch and one pull request per change.

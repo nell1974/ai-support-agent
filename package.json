@@ -9,6 +9,7 @@
   },
   "scripts": {
     "typecheck": "tsc",
+    "seed": "node scripts/seed.ts",
     "test": "node --test \"test/**/*.test.ts\"",
     "check": "npm run typecheck && npm test"
   },
