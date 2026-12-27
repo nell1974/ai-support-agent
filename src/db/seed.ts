@@ -14,7 +14,7 @@ function insert(db: DatabaseSync, table: string, rows: Row[]): void {
 }
 
 /**
- * Replaces all data with the five support scenarios. Times are relative to `now`:
+ * Replaces all data with the six support scenarios. Times are relative to `now`:
  * tests pass a fixed date, and the demo passes the current time.
  */
 export function seed(db: DatabaseSync, now: Date): void {
@@ -32,6 +32,7 @@ export function seed(db: DatabaseSync, now: Date): void {
       { id: "acc_northfern", name: "Northfern Coffee", plan: "growth" },
       { id: "acc_pixel", name: "Pixel Pantry", plan: "starter" },
       { id: "acc_copper", name: "Copperfield Books", plan: "growth" },
+      { id: "acc_marlow", name: "Marlow Ceramics", plan: "growth" },
     ]);
     insert(db, "users", [
       { id: "usr_maya", account_id: "acc_juniper", name: "Maya Lind", email: "maya@juniper.example", role: "admin" },
@@ -40,6 +41,7 @@ export function seed(db: DatabaseSync, now: Date): void {
       { id: "usr_oksana", account_id: "acc_northfern", name: "Oksana Hrytsenko", email: "oksana@northfern.example", role: "admin" },
       { id: "usr_leo", account_id: "acc_pixel", name: "Leo Marsh", email: "leo@pixel.example", role: "admin" },
       { id: "usr_ada", account_id: "acc_copper", name: "Ada Quill", email: "ada@copper.example", role: "admin" },
+      { id: "usr_ines", account_id: "acc_marlow", name: "Ines Duarte", email: "ines@marlow.example", role: "admin" },
     ]);
 
     // Every service is healthy, so no scenario can be explained by an outage.
@@ -93,6 +95,19 @@ export function seed(db: DatabaseSync, now: Date): void {
       { account_id: "acc_copper", service: "dashboard", level: "info", message: "Revenue widget loaded: 18240.50 EUR", ref_id: null, created_at: ago(31) },
       { account_id: "acc_copper", service: "dashboard", level: "info", message: "Revenue widget loaded: 17985.00 EUR", ref_id: null, created_at: ago(30) },
       { account_id: "acc_copper", service: "exports", level: "warn", message: "Export took longer than usual (4 min)", ref_id: "exp_1040", created_at: ago(DAY - 4) },
+    ]);
+
+    // Scenario 6: a retry with a longer limit timed out on the same file. The logs do not say why,
+    // so another retry is the wrong answer. As in scenario 1, the status still says "processing".
+    insert(db, "export_jobs", [
+      { id: "exp_1051", account_id: "acc_marlow", kind: "products", status: "processing", progress: 96, attachment_timeout_s: 120, retry_of: null, created_at: ago(200), updated_at: ago(185) },
+      { id: "exp_1053", account_id: "acc_marlow", kind: "products", status: "processing", progress: 96, attachment_timeout_s: 600, retry_of: "exp_1051", created_at: ago(90), updated_at: ago(70) },
+    ]);
+    insert(db, "logs", [
+      { account_id: "acc_marlow", service: "exports", level: "info", message: "Export started: 640 products, 12 attachments", ref_id: "exp_1051", created_at: ago(200) },
+      { account_id: "acc_marlow", service: "exports", level: "error", error_code: "ATTACHMENT_TIMEOUT", message: "Attachment glaze-photos.zip exceeded the 120 s processing timeout; worker stopped, no file was published", ref_id: "exp_1051", created_at: ago(185) },
+      { account_id: "acc_marlow", service: "exports", level: "info", message: "Retry of exp_1051 started with a 600 s attachment timeout", ref_id: "exp_1053", created_at: ago(90) },
+      { account_id: "acc_marlow", service: "exports", level: "error", error_code: "ATTACHMENT_TIMEOUT", message: "Attachment glaze-photos.zip exceeded the 600 s processing timeout; worker stopped, no file was published", ref_id: "exp_1053", created_at: ago(70) },
     ]);
 
     db.exec("COMMIT");

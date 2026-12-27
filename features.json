@@ -14,6 +14,13 @@
     "passes": true
   },
   {
+    "id": "scenario-failed-retry",
+    "milestone": 1,
+    "description": "The database contains a sixth scenario where the export retry also fails",
+    "test": "test/scenario-data.test.ts",
+    "passes": true
+  },
+  {
     "id": "backend-api",
     "milestone": 1,
     "description": "A REST API exposes accounts, export jobs, sync jobs, SSO settings, API requests and logs",
@@ -94,6 +101,13 @@
     "id": "conversation-human-request",
     "milestone": 4,
     "description": "Test conversation: when a customer asks for a human, the agent hands over on the first request with a summary",
+    "test": null,
+    "passes": false
+  },
+  {
+    "id": "conversation-failed-retry",
+    "milestone": 4,
+    "description": "Test conversation: when an export retry has already failed, the agent does not retry again and escalates with a summary",
     "test": null,
     "passes": false
   },
