@@ -11,7 +11,7 @@
     "milestone": 1,
     "description": "The database contains all five support scenarios for the fictional company",
     "test": null,
-    "passes": false
+    "passes": true
   },
   {
     "id": "backend-api",
