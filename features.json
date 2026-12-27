@@ -10,8 +10,8 @@
     "id": "scenario-data",
     "milestone": 1,
     "description": "The database contains all five support scenarios for the fictional company",
-    "test": null,
-    "passes": false
+    "test": "test/scenario-data.test.ts",
+    "passes": true
   },
   {
     "id": "backend-api",

@@ -1,0 +1,71 @@
+-- Every customer-owned table has account_id, so each query can be limited to one customer.
+-- STRICT makes SQLite enforce column types. CHECK limits a column to known values.
+
+CREATE TABLE IF NOT EXISTS accounts (
+  id   TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  plan TEXT NOT NULL CHECK (plan IN ('starter', 'growth', 'enterprise'))
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS users (
+  id         TEXT PRIMARY KEY,
+  account_id TEXT NOT NULL REFERENCES accounts (id),
+  name       TEXT NOT NULL,
+  email      TEXT NOT NULL UNIQUE,
+  role       TEXT NOT NULL CHECK (role IN ('admin', 'member'))
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS export_jobs (
+  id                   TEXT PRIMARY KEY,
+  account_id           TEXT NOT NULL REFERENCES accounts (id),
+  kind                 TEXT NOT NULL CHECK (kind IN ('orders', 'products', 'customers')),
+  status               TEXT NOT NULL CHECK (status IN ('queued', 'processing', 'completed', 'failed')),
+  progress             INTEGER NOT NULL CHECK (progress BETWEEN 0 AND 100),
+  attachment_timeout_s INTEGER NOT NULL,
+  retry_of             TEXT REFERENCES export_jobs (id),
+  created_at           TEXT NOT NULL,
+  updated_at           TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS sync_jobs (
+  id               TEXT PRIMARY KEY,
+  account_id       TEXT NOT NULL REFERENCES accounts (id),
+  source           TEXT NOT NULL,
+  status           TEXT NOT NULL CHECK (status IN ('pending', 'running', 'completed', 'failed')),
+  records_expected INTEGER NOT NULL,
+  records_synced   INTEGER NOT NULL,
+  created_at       TEXT NOT NULL,
+  updated_at       TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS sso_configs (
+  account_id             TEXT PRIMARY KEY REFERENCES accounts (id),
+  provider               TEXT NOT NULL,
+  entity_id              TEXT NOT NULL,
+  acs_url                TEXT NOT NULL,
+  certificate_expires_at TEXT NOT NULL,
+  updated_at             TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS api_requests (
+  id            TEXT PRIMARY KEY,
+  account_id    TEXT NOT NULL REFERENCES accounts (id),
+  method        TEXT NOT NULL,
+  path          TEXT NOT NULL,
+  status        INTEGER NOT NULL,
+  request_body  TEXT,
+  response_body TEXT,
+  created_at    TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS logs (
+  id         INTEGER PRIMARY KEY,
+  account_id TEXT NOT NULL REFERENCES accounts (id),
+  service    TEXT NOT NULL CHECK (service IN ('exports', 'sync', 'auth', 'api', 'dashboard')),
+  level      TEXT NOT NULL CHECK (level IN ('info', 'warn', 'error')),
+  message    TEXT NOT NULL,
+  ref_id     TEXT,
+  created_at TEXT NOT NULL
+) STRICT;
+
+CREATE INDEX IF NOT EXISTS logs_by_account ON logs (account_id, created_at);
