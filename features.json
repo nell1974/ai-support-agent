@@ -1,0 +1,107 @@
+[
+  {
+    "id": "feature-list-is-honest",
+    "milestone": 0,
+    "description": "A feature can only be marked as passing if its test file exists",
+    "test": "test/features.test.ts",
+    "passes": true
+  },
+  {
+    "id": "scenario-data",
+    "milestone": 1,
+    "description": "The database contains all five support scenarios for the fictional company",
+    "test": null,
+    "passes": false
+  },
+  {
+    "id": "backend-api",
+    "milestone": 1,
+    "description": "A REST API exposes accounts, export jobs, sync jobs, SSO settings, API requests and logs",
+    "test": null,
+    "passes": false
+  },
+  {
+    "id": "agent-tool-loop",
+    "milestone": 2,
+    "description": "The agent diagnoses a stuck export by calling tools",
+    "test": null,
+    "passes": false
+  },
+  {
+    "id": "action-confirmation",
+    "milestone": 2,
+    "description": "The agent cannot change anything until the customer confirms that exact action",
+    "test": null,
+    "passes": false
+  },
+  {
+    "id": "account-isolation",
+    "milestone": 2,
+    "description": "The agent can only read data of the signed-in customer's account",
+    "test": null,
+    "passes": false
+  },
+  {
+    "id": "knowledge-base-citations",
+    "milestone": 3,
+    "description": "Answers from the knowledge base cite the article they came from",
+    "test": null,
+    "passes": false
+  },
+  {
+    "id": "human-escalation",
+    "milestone": 3,
+    "description": "With insufficient evidence, the agent escalates with a diagnostic summary",
+    "test": null,
+    "passes": false
+  },
+  {
+    "id": "multilingual",
+    "milestone": 3,
+    "description": "The agent answers in English, Polish and Ukrainian",
+    "test": null,
+    "passes": false
+  },
+  {
+    "id": "evaluation-runner",
+    "milestone": 4,
+    "description": "40 synthetic conversations are scored against expected outcomes, with cost and response time",
+    "test": null,
+    "passes": false
+  },
+  {
+    "id": "held-out-conversations",
+    "milestone": 4,
+    "description": "Some conversations are held back from tuning and reported separately",
+    "test": null,
+    "passes": false
+  },
+  {
+    "id": "performance-dashboard",
+    "milestone": 5,
+    "description": "The Agent Performance Dashboard shows resolution, escalation, error, cost and time metrics",
+    "test": null,
+    "passes": false
+  },
+  {
+    "id": "before-after-comparison",
+    "milestone": 5,
+    "description": "The dashboard compares configurations v1 and v2 on the same conversations",
+    "test": null,
+    "passes": false
+  },
+  {
+    "id": "chat-interface",
+    "milestone": 6,
+    "description": "A customer can chat with the agent in the browser",
+    "test": null,
+    "passes": false
+  },
+  {
+    "id": "demo-limits",
+    "milestone": 6,
+    "description": "The public demo enforces rate limits and a spending cap",
+    "test": null,
+    "passes": false
+  }
+]

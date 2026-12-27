@@ -1,0 +1,19 @@
+{
+  "name": "ai-support-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AI technical support agent for a fictional SaaS company, with measured performance.",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "check": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}
