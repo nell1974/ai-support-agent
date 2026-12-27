@@ -63,9 +63,11 @@ CREATE TABLE IF NOT EXISTS logs (
   account_id TEXT NOT NULL REFERENCES accounts (id),
   service    TEXT NOT NULL CHECK (service IN ('exports', 'sync', 'auth', 'api', 'dashboard')),
   level      TEXT NOT NULL CHECK (level IN ('info', 'warn', 'error')),
+  error_code TEXT,
   message    TEXT NOT NULL,
   ref_id     TEXT,
-  created_at TEXT NOT NULL
+  created_at TEXT NOT NULL,
+  CHECK (level != 'error' OR error_code IS NOT NULL)
 ) STRICT;
 
 CREATE INDEX IF NOT EXISTS logs_by_account ON logs (account_id, created_at);

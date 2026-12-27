@@ -69,3 +69,12 @@ test("the database rejects data for an account that does not exist", () => {
     /FOREIGN KEY/,
   );
 });
+
+test("every error log has an error code", () => {
+  const codes = all("SELECT error_code FROM logs WHERE level = 'error' ORDER BY error_code").map((row) => row.error_code);
+  assert.deepEqual(codes, ["ATTACHMENT_TIMEOUT", "SAML_AUDIENCE_MISMATCH"]);
+  assert.throws(
+    () => db.exec("INSERT INTO logs (account_id, service, level, message, created_at) VALUES ('acc_pixel', 'api', 'error', 'x', 'x')"),
+    /CHECK/,
+  );
+});

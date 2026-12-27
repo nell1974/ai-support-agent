@@ -3,7 +3,7 @@ import type { DatabaseSync } from "node:sqlite";
 type Row = Record<string, string | number | null>;
 
 /** Children come before parents, so rows can be deleted without breaking references. */
-const TABLES = ["logs", "api_requests", "sso_configs", "sync_jobs", "export_jobs", "users", "accounts"];
+export const TABLES = ["logs", "api_requests", "sso_configs", "sync_jobs", "export_jobs", "users", "accounts"];
 
 function insert(db: DatabaseSync, table: string, rows: Row[]): void {
   for (const row of rows) {
@@ -51,7 +51,7 @@ export function seed(db: DatabaseSync, now: Date): void {
     insert(db, "logs", [
       { account_id: "acc_juniper", service: "exports", level: "info", message: "Export started: 4812 products, 37 attachments", ref_id: "exp_1042", created_at: ago(135) },
       { account_id: "acc_juniper", service: "exports", level: "warn", message: "Slow attachment: autumn-catalog.zip (1.8 GB)", ref_id: "exp_1042", created_at: ago(122) },
-      { account_id: "acc_juniper", service: "exports", level: "error", message: "Attachment autumn-catalog.zip exceeded the 120 s processing timeout; worker stopped, no file was published", ref_id: "exp_1042", created_at: ago(120) },
+      { account_id: "acc_juniper", service: "exports", level: "error", error_code: "ATTACHMENT_TIMEOUT", message: "Attachment autumn-catalog.zip exceeded the 120 s processing timeout; worker stopped, no file was published", ref_id: "exp_1042", created_at: ago(120) },
     ]);
 
     // Scenario 2: the identity provider still sends the entity ID used before a settings change.
@@ -62,7 +62,7 @@ export function seed(db: DatabaseSync, now: Date): void {
     insert(db, "logs", [
       { account_id: "acc_harbor", service: "auth", level: "info", message: "SSO login succeeded for piotr@harbor.example", ref_id: null, created_at: ago(26 * HOUR) },
       { account_id: "acc_harbor", service: "auth", level: "info", message: "SSO entity ID changed from urn:parcelwren:harborlane to urn:parcelwren:harbor-lane-toys", ref_id: null, created_at: ago(20 * HOUR) },
-      { account_id: "acc_harbor", service: "auth", level: "error", message: "SAML response rejected: audience urn:parcelwren:harborlane does not match the configured entity ID", ref_id: null, created_at: ago(45) },
+      { account_id: "acc_harbor", service: "auth", level: "error", error_code: "SAML_AUDIENCE_MISMATCH", message: "SAML response rejected: audience urn:parcelwren:harborlane does not match the configured entity ID", ref_id: null, created_at: ago(45) },
     ]);
 
     // Scenario 3: orders are missing because the latest sync is still waiting, not because data was lost.
@@ -72,7 +72,7 @@ export function seed(db: DatabaseSync, now: Date): void {
       { id: "syn_2208", account_id: "acc_juniper", source: "WooCommerce", status: "completed", records_expected: 95, records_synced: 95, created_at: ago(2 * HOUR), updated_at: ago(2 * HOUR - 2) },
     ]);
     insert(db, "logs", [
-      { account_id: "acc_northfern", service: "sync", level: "warn", message: "Shopify rate limit reached; job kept in queue and will start automatically", ref_id: "syn_2207", created_at: ago(3 * HOUR) },
+      { account_id: "acc_northfern", service: "sync", level: "warn", error_code: "RATE_LIMITED", message: "Shopify rate limit reached; job kept in queue and will start automatically", ref_id: "syn_2207", created_at: ago(3 * HOUR) },
     ]);
 
     // Scenario 4: the shop sends the weight as text with a decimal comma instead of a number.
