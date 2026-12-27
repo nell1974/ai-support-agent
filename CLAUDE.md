@@ -9,6 +9,11 @@ missing. The main goal is measured performance, not the number of features.
 - `npm test`: tests only.
 - `npm run seed`: create `data/parcelwren.db` with the demo data (see `docs/company.md`).
 
+## Project notes
+Read `docs/home.md` first for the overall picture, then only the notes the task needs.
+Notes can be out of date, so check the code before changing anything. Update every
+affected note in the same pull request.
+
 ## Workflow
 - Never commit to `main`. Use one short-lived branch and one pull request per change.
 - Aim for under 300 changed lines of logic per pull request, tests included with the code.

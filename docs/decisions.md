@@ -1,0 +1,18 @@
+# Decisions
+
+Back to [Project notes](home.md). Each row records a choice and its cost. Add a row
+when a pull request makes a choice that someone would later question.
+
+| Decision | Why | Cost |
+|---|---|---|
+| SQLite through `node:sqlite` | No server to install and no dependency to add | One file on one computer, which is enough for a demo |
+| Node runs TypeScript directly | No build step | Needs Node 24 or newer, and `.ts` in imports |
+| Node's own HTTP server, no framework | The API is small, and there is less to maintain | Routing and checks are our own code |
+| `account_id` on every customer-owned table | Every query can be limited to one customer | The value is repeated in each table |
+| Strict tables with allowed values | The database rejects wrong data | A new value means changing the schema and seeding again |
+| Bad parameters give an error | A mistake in a filter cannot look like a real answer | Callers must be exact |
+| The API is read-only | Nothing can change before customer confirmation exists | Actions such as a retry come later |
+| The API listens on `127.0.0.1` only | It has no sign-in, and the caller chooses the account | It cannot be used from another computer |
+| Demo times are relative to seeding | A problem from "two hours ago" stays believable | Seed again when the data gets old. Tests use a fixed date |
+| A feature passes only with a test | Progress stays honest | The check finds a missing test file, not a weak test |
+| Notes live in the repository | They are reviewed together with the code | They must be updated in the same pull request |
