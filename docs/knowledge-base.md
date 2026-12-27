@@ -11,6 +11,7 @@ In the paths, `:id` is the account ID. The full stories are in
 | Symptom | Look at | What to compare |
 |---|---|---|
 | Export is stuck | `/accounts/:id/export-jobs`, then logs with the job as `ref_id` | `updated_at`, `attachment_timeout_s` and the error log |
+| Export is stuck again after a retry | The same places, for both jobs linked by `retry_of` | The file name and error code of both jobs. If both match, do not retry again; escalate |
 | SSO sign-in fails | `/accounts/:id/sso` and logs with `service=auth` | `entity_id` and the audience in the error |
 | New orders are missing | `/accounts/:id/sync-jobs`, then logs with the job as `ref_id` | `status`, and `records_synced` against `records_expected` |
 | API calls are rejected | `/accounts/:id/api-requests?status=422` | `request_body` and `response_body` |
