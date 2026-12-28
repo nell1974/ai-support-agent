@@ -15,4 +15,7 @@ when a pull request makes a choice that someone would later question.
 | The API listens on `127.0.0.1` only | It has no sign-in, and the caller chooses the account | It cannot be used from another computer |
 | Demo times are relative to seeding | A problem from "two hours ago" stays believable | Seed again when the data gets old. Tests use a fixed date |
 | A feature passes only with a test | Progress stays honest | The check finds a missing test file, not a weak test |
+| The official Anthropic SDK is the first runtime dependency | It handles sign-in, retries and types for the model API | One package to keep up to date |
+| Agent tools call the API's router directly | The agent and the API share the same checks | The agent must run on the same computer as the database |
+| One retry per export, enforced in code | A longer timeout that failed once is not the real fix | A person must handle rare cases where a second retry would help |
 | Notes live in the repository | They are reviewed together with the code | They must be updated in the same pull request |

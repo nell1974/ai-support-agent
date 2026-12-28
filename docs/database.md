@@ -107,6 +107,8 @@ customer.
 - An account has at most one SSO configuration.
 - `logs.ref_id` holds the ID of a related job, such as an export. It is plain text,
   so the database does not check that the job exists.
+- A retry is a new export job. Its `retry_of` names the first job, which stays unchanged.
+- No worker runs exports in this demo, so a retry made by the agent stays `queued`.
 - An error log must have an `error_code`. Other levels may have one.
 - Times are stored as ISO 8601 text in UTC, so sorting the text sorts by time.
 - Demo times are relative to the moment of seeding. Seed again to make them fresh.
