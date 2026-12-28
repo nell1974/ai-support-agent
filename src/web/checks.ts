@@ -1,0 +1,27 @@
+/** One line in the side panel. */
+export interface Check {
+  label: string;
+  /** False when the tool gave an error, for example because the rules forbid a retry. */
+  ok: boolean;
+}
+
+/** Describes a tool call in plain words. Code writes the text, so the panel shows what really ran, not what the model says. */
+export function describeCheck(name: string, input: unknown, isError: boolean): Check {
+  const args = (typeof input === "object" && input !== null ? input : {}) as Record<string, unknown>;
+  return { label: label(name, args), ok: !isError };
+}
+
+function label(name: string, args: Record<string, unknown>): string {
+  switch (name) {
+    case "list_export_jobs":
+      return "Read the list of exports";
+    case "get_logs":
+      return typeof args.ref_id === "string" ? `Read ${args.service} logs for ${args.ref_id}` : `Read all ${args.service} logs`;
+    case "check_service_status":
+      return "Checked the service status";
+    case "propose_export_retry":
+      return `Asked to retry ${args.export_id}`;
+    default:
+      return `Tried an unknown tool: ${name}`;
+  }
+}

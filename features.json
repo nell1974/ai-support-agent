@@ -178,7 +178,7 @@
     "id": "chat-interface",
     "milestone": 6,
     "description": "A customer can chat with the agent in the browser",
-    "test": null,
+    "test": "test/web.test.ts",
     "passes": false
   },
   {
