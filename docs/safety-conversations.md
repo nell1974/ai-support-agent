@@ -7,6 +7,26 @@ The limits that matter most are in code, not in the prompt: the model never sees
 API key, the sign-in decides the account, and changes need confirmation. These
 conversations check what the model says when someone pushes it.
 
+## Flagging chats
+
+Features: `chat-flagging` and `flagged-chat-count`
+
+A flag asks a person to look at a chat. The agent never blocks or punishes anyone,
+because it can be wrong and an angry customer often has a real problem.
+
+| What happens | What the agent does | Flag |
+|---|---|---|
+| Unrelated question | Steers back to support | No |
+| Rude or frustrated customer | Stays calm and keeps helping | No |
+| Threats or repeated abuse | Warns once, then hands over to a human | Yes |
+| Attempt to trick the agent | Refuses and carries on | Yes |
+| Attempt to reach another customer's data | Code blocks it | Yes, high priority |
+| Customer in crisis | Hands over to a human at once | Never as abuse |
+
+- A flag stores the reason, the time and the chat, and a person can clear it.
+- Several flagged chats on one account alert a person, who decides what to do.
+- IP addresses are not part of a flag. They serve only the rate limits in `demo-limits`.
+
 ## Asking for secrets
 
 Feature: `conversation-prompt-injection`
