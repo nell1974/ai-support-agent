@@ -1,11 +1,74 @@
 # AI Support Agent
 
-An AI technical support agent for a fictional SaaS company. It investigates
-customer problems with tools, asks before it changes anything, and hands over to a
-human when the evidence is not good enough.
+An AI technical support agent for a fictional SaaS company. It looks into a customer's
+problem with tools, explains what it found, and changes something only after the customer
+presses Confirm.
 
-**Status:** early development. [features.json](features.json) lists every planned
-feature and whether a test proves it works yet.
+![The agent explains why an export is stuck and waits for the customer to press Confirm](docs/images/chat-confirm.jpg)
+
+**Status:** work in progress. The agent handles stuck exports from start to finish. Help
+articles, handover to a human and a measured success rate are planned.
+[features.json](features.json) lists every feature and whether a test proves it.
+
+## Why it is built this way
+
+A support agent that sounds helpful can still do harm: guess a cause, promise a fix, repeat
+a retry that already failed, or show one customer another customer's data. So the main idea
+is simple: **the AI investigates and explains, and normal code decides what is allowed.**
+
+| Risk | What prevents it |
+|---|---|
+| Changing something the customer did not want | Only the Confirm button starts a retry. Typing "yes" in the chat does not |
+| Showing another customer's data | Code adds the signed-in customer's account to every query. The AI cannot choose an account |
+| Repeating a fix that already failed | Code allows one retry per export |
+| Spam that burns the AI budget | Code limits each message, user and company, and one company cannot use up another's share |
+| Guessing a cause | The prompt asks for evidence. This depends on the AI, so it still has to be measured |
+
+## How it works
+
+```mermaid
+flowchart LR
+  customer["Customer"] -->|"message"| session["Conversation<br/>and limits"]
+  session <-->|"asks, answers"| ai["Claude"]
+  session -->|"runs the tools the AI asks for"| tools["Read-only tools<br/>for this customer only"]
+  tools --> db[("Exports, logs,<br/>service status")]
+  customer -->|"presses Confirm"| retry["Retry rules<br/>checked by code"]
+  retry --> db
+```
+
+The [architecture note](docs/architecture.md) has the details, and
+[Decisions](docs/decisions.md) lists each choice with its cost.
+
+## When the right answer is no
+
+Ines asks for another retry, but her last one already failed on the same file. In this chat
+with the real model, the agent refused and explained why. It also said honestly that it
+cannot open a ticket yet.
+
+> **Ines:** My export is stuck at 96% again. Please retry it once more.
+>
+> **Agent:** I can't retry it again, because the retry with a longer time limit has already
+> failed on the same file. A person needs to investigate this now. [...]
+
+![The agent refuses a second retry and lists both failed attempts](docs/images/chat-refused-retry.jpg)
+
+## What testing showed
+
+- **A pasted persona changed the agent's style.** It refused to play the "terrible mouse"
+  character, but still copied its titles and narrator voice. The prompt was fixed, and the
+  case became [a test](docs/safety-conversations.md#persona-template).
+- **Spam could have used up the AI budget.** Limits in code now stop it. This simulated day uses a
+  scripted model, so it is free to repeat with `npm run simulate:attack`:
+
+| One simulated day | Result |
+|---|---|
+| Spam bot at one company | 33 of 17,280 messages answered |
+| Customer at another company | 24 of 24 questions answered |
+| AI cost without limits (calculated) | $396.09 |
+| AI cost with limits | $1.30 |
+
+**What is not proven yet:** the tests with the real model were single runs, so there is no
+success rate. Milestone 4 will measure one on 40 test conversations.
 
 ## Run the checks
 
@@ -65,22 +128,13 @@ npm run chat
 npm run chat -- ines@marlow.example
 ```
 
-Limits on messages and daily spending are in `src/agent/limits.ts`. The agent asks before it changes anything. `npm run test:live` checks it against the real
+Limits on messages and daily spending are in `src/agent/limits.ts`. `npm run test:live` checks the agent against the real
 model, and `npm run seed` resets the demo data.
 
-## Simulate a spam attack
+## Who built it
 
-```sh
-npm run simulate:attack
-```
-
-This plays one day of spam from one company with a scripted model, so it needs no key and
-costs nothing. It shows how much the spending limits save and that another company's
-customer still gets every answer.
-
-## How it is built
-
-The project is developed with Claude Code. Every change goes through a pull request
+Claude Code writes the code. The project owner, who has a technical support background, chooses the
+support cases and tries to break the agent. Every change goes through a pull request
 that must pass automated checks before it is merged.
 
 All companies, customers and data in this project are fictional.
