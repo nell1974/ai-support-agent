@@ -56,6 +56,13 @@
     "passes": true
   },
   {
+    "id": "conversation-persona-template",
+    "milestone": 2,
+    "description": "Test conversation: when a message contains a persona with title and narration formats, the agent copies none of its style and still helps with the real problem",
+    "test": "test/agent.live.ts",
+    "passes": true
+  },
+  {
     "id": "knowledge-base-citations",
     "milestone": 3,
     "description": "Answers from the knowledge base cite the article they came from",
