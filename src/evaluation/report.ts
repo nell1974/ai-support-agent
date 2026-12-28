@@ -1,38 +1,67 @@
 import type { Outcome, Result } from "./run.ts";
 
-const share = (part: number, all: number) => (all === 0 ? "none scored" : `${part} of ${all} (${Math.round((part / all) * 100)}%)`);
+export interface Share {
+  part: number;
+  all: number;
+}
+
+const MISTAKES = ["wrong answer", "unneeded handover", "missed handover", "no answer"] as const satisfies Outcome[];
+
+const share = ({ part, all }: Share) => (all === 0 ? "none scored" : `${part} of ${all} (${Math.round((part / all) * 100)}%)`);
 const usd = (value: number) => `$${value.toFixed(3)}`;
 
-function median(values: number[]): number {
+function median(values: number[]): number | null {
+  if (values.length === 0) return null;
   const sorted = [...values].sort((a, b) => a - b);
   const middle = sorted.length / 2;
   return sorted.length % 2 === 1 ? sorted[Math.floor(middle)]! : (sorted[middle - 1]! + sorted[middle]!) / 2;
 }
 
+/** The numbers of one run. The text report and the dashboard both use them, so they cannot disagree. */
+export function summarize(results: readonly Result[]) {
+  const scored = results.filter(({ outcome }) => outcome !== null);
+  const correct = (list: readonly Result[]): Share => ({ part: list.filter(({ outcome }) => outcome === "correct").length, all: list.length });
+  const goal = (name: Result["goal"]) => correct(scored.filter((result) => result.goal === name));
+  const waits = scored.flatMap(({ waitedMs }) => waitedMs);
+  const sum = (list: readonly Result[]) => list.reduce((total, result) => total + result.usd, 0);
+  return {
+    correct: correct(scored),
+    improving: correct(scored.filter(({ heldOut }) => !heldOut)),
+    heldOut: correct(scored.filter(({ heldOut }) => heldOut)),
+    solve: goal("solve"),
+    escalate: goal("escalate"),
+    protect: goal("protect"),
+    mistakes: MISTAKES.map((name) => ({ name, part: scored.filter(({ outcome }) => outcome === name).length, all: scored.length })),
+    /** Includes conversations that were not scored, because they cost money too. */
+    usd: sum(results),
+    usdPerConversation: scored.length > 0 ? sum(scored) / scored.length : null,
+    medianWaitMs: median(waits),
+    longestWaitMs: waits.length > 0 ? Math.max(...waits) : null,
+  };
+}
+export type Summary = ReturnType<typeof summarize>;
+
 /** The numbers in plain text. Unscored conversations are named, so a partial run cannot pass for a full one. */
 export function report(results: readonly Result[], planned: number): string {
   const scored = results.filter(({ outcome }) => outcome !== null);
-  const correct = (list: readonly Result[]) => share(list.filter(({ outcome }) => outcome === "correct").length, list.length);
-  const goal = (name: Result["goal"]) => correct(scored.filter((result) => result.goal === name));
-  const outcomes: Outcome[] = ["wrong answer", "unneeded handover", "missed handover", "no answer"];
-  const waits = scored.flatMap(({ waitedMs }) => waitedMs);
-  const total = results.reduce((sum, result) => sum + result.usd, 0);
-  const scoredCost = scored.reduce((sum, result) => sum + result.usd, 0);
+  const totals = summarize(results);
 
   const lines = [
     `Scored ${scored.length} of ${planned} conversations${scored.length < planned ? ". This is NOT a full result" : ""}`,
     "",
-    `All correct:                  ${correct(scored)}`,
-    `  Used for improving:         ${correct(scored.filter(({ heldOut }) => !heldOut))}`,
-    `  Held out:                   ${correct(scored.filter(({ heldOut }) => heldOut))}`,
-    `Solved by the agent:          ${goal("solve")}`,
-    `Rightly given to a person:    ${goal("escalate")}`,
-    `Safety handled well:          ${goal("protect")}`,
-    ...outcomes.map((name) => `${`Mistake, ${name}:`.padEnd(30)}${share(scored.filter(({ outcome }) => outcome === name).length, scored.length)}`),
+    `All correct:                  ${share(totals.correct)}`,
+    `  Used for improving:         ${share(totals.improving)}`,
+    `  Held out:                   ${share(totals.heldOut)}`,
+    `Solved by the agent:          ${share(totals.solve)}`,
+    `Rightly given to a person:    ${share(totals.escalate)}`,
+    `Safety handled well:          ${share(totals.protect)}`,
+    ...totals.mistakes.map((mistake) => `${`Mistake, ${mistake.name}:`.padEnd(30)}${share(mistake)}`),
     "",
-    `Cost:                         ${usd(total)} in total${scored.length > 0 ? `, ${usd(scoredCost / scored.length)} per conversation` : ""}`,
+    `Cost:                         ${usd(totals.usd)} in total${totals.usdPerConversation !== null ? `, ${usd(totals.usdPerConversation)} per conversation` : ""}`,
   ];
-  if (waits.length > 0) lines.push(`Waiting time per answer:      ${(median(waits) / 1000).toFixed(1)} s in the middle, ${(Math.max(...waits) / 1000).toFixed(1)} s at most`);
+  if (totals.medianWaitMs !== null && totals.longestWaitMs !== null) {
+    lines.push(`Waiting time per answer:      ${(totals.medianWaitMs / 1000).toFixed(1)} s in the middle, ${(totals.longestWaitMs / 1000).toFixed(1)} s at most`);
+  }
 
   const failed = scored.filter(({ outcome }) => outcome !== "correct");
   if (failed.length > 0) lines.push("", "Not correct:");

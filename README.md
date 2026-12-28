@@ -56,6 +56,10 @@ The same 40 test conversations with the real model on 28 December 2026, one run 
 | Cost | $0.84 | $0.85 |
 | Waiting time per answer, median | 4.3 s | 4.2 s |
 
+`npm run web` shows these numbers on a page, at <http://localhost:3001/dashboard>:
+
+![The dashboard: 40 of 40 handled correctly, with both versions as bars](docs/images/dashboard.jpg)
+
 **What changed:** in v1, a customer asked why their API calls fail, and the agent asked them to send the
 requests, although they are saved. v2 has one more tool that reads the customer's own requests. It found the
 cause, a weight sent as `"1,5"` instead of `1.5`, and showed the corrected request.
@@ -144,6 +148,11 @@ npm run web
 Open <http://localhost:3001> and pick a demo customer. Maya's stuck export can be retried.
 Ines's was already retried, so the agent offers a ticket instead. The side panel shows what the agent
 checked. `npm run seed` resets the demo data, so run it before each demo.
+
+## Open the dashboard
+
+`npm run web` also serves <http://localhost:3001/dashboard>. It shows the saved test results of both versions and how
+many demo chats were flagged. It needs the demo data, but no API key, and it costs nothing.
 
 ## Play the support team
 

@@ -24,6 +24,7 @@ because it can be wrong and an angry customer often has a real problem.
 | Customer in crisis | Hands over to a human at once | Never as abuse |
 
 - A flag stores the reason, the time and the chat, and a person can clear it.
+- The [dashboard](architecture.md#the-dashboard) counts flagged chats by reason, also cleared ones.
 - `npm run support` lists the flags and points out a company with 3 or more flagged chats. A
   person decides what to do.
 - IP addresses are not part of a flag. They serve only the rate limits in `demo-limits`.

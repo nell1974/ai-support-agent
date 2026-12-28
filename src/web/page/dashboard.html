@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agent performance</title>
+    <link rel="stylesheet" href="/dashboard.css" />
+    <script src="/dashboard.js" type="module"></script>
+  </head>
+  <body>
+    <header>
+      <h1>How well does the support agent work?</h1>
+      <a href="/">Open the chat</a>
+    </header>
+    <main>
+      <p id="error" role="alert" hidden></p>
+      <div id="content" hidden>
+        <section aria-labelledby="tests-title">
+          <h2 id="tests-title">Test results</h2>
+          <p id="tests-about" class="note"></p>
+          <dl id="tiles"></dl>
+        </section>
+
+        <section class="card" aria-labelledby="bars-title">
+          <h2 id="bars-title">What happened in the test conversations</h2>
+          <ul id="legend"></ul>
+          <div id="bars"></div>
+        </section>
+
+        <section class="card" aria-labelledby="table-title">
+          <h2 id="table-title">Both versions side by side</h2>
+          <div class="scroll"><table id="table"></table></div>
+        </section>
+
+        <section class="card" aria-labelledby="changes-title">
+          <h2 id="changes-title">Which conversations changed</h2>
+          <div id="changes"></div>
+        </section>
+
+        <section class="card trust" aria-labelledby="trust-title">
+          <h2 id="trust-title">How far to trust these numbers</h2>
+          <ul>
+            <li>Each version ran only once. Another run can give a different score.</li>
+            <li>The customers are invented. Real customers will ask things that this test does not cover.</li>
+            <li>The same AI coding tool, Claude Code, wrote both the agent and the test.</li>
+            <li>A full score means the test is now too easy to show progress. It does not mean the agent makes no mistakes.</li>
+          </ul>
+        </section>
+
+        <section class="card" aria-labelledby="chats-title">
+          <h2 id="chats-title">Chats on this computer</h2>
+          <p class="note">These come from the demo chat, not from the test above. A flag asks a person to look at a chat. It never blocks the customer.</p>
+          <p id="chats-total"></p>
+          <div class="scroll"><table id="flags"></table></div>
+        </section>
+      </div>
+    </main>
+    <footer>Demo with a fictional company and fictional customers.</footer>
+  </body>
+</html>

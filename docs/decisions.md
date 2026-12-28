@@ -41,4 +41,6 @@ when a pull request makes a choice that someone would later question.
 | Code scores the test conversations, not another AI | The same chat always gets the same score, for free | Checks look for words, so they can miss a mistake or reject a good answer. A person reads the chats |
 | 15 of 40 test conversations are held out | They show if the agent improved or was only fitted to the test | Fewer conversations to learn from |
 | An evaluation needs a budget on the command line | Nobody starts a paid run by accident | One more thing to type |
+| The dashboard reads saved runs and never starts one | Opening the page is free, and the numbers stay the same | A new run must be saved in `results/` and named in code |
+| The dashboard keeps test results and saved chats apart | A test must not look like a real customer | Two sections instead of one total |
 | Notes live in the repository | They are reviewed together with the code | They must be updated in the same pull request |

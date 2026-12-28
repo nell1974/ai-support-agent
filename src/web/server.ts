@@ -7,6 +7,8 @@ import { type Check, describeCheck } from "../agent/checks.ts";
 import { signIn } from "../agent/customer.ts";
 import { LimitReached } from "../agent/limits.ts";
 import { type CallModel, ChatConflict, type Reply, SupportSession } from "../agent/session.ts";
+import { savedRuns, testResults } from "../evaluation/dashboard.ts";
+import { flagCounts } from "../support/desk.ts";
 
 /** Far above the longest allowed message. It only stops a huge request from filling the memory. */
 const MAX_BODY_BYTES = 64 * 1024;
@@ -18,6 +20,9 @@ const FILES: Record<string, { type: string; body: Buffer }> = {
   "/": { type: "text/html", body: page("index.html") },
   "/app.js": { type: "text/javascript", body: page("app.js") },
   "/style.css": { type: "text/css", body: page("style.css") },
+  "/dashboard": { type: "text/html", body: page("dashboard.html") },
+  "/dashboard.js": { type: "text/javascript", body: page("dashboard.js") },
+  "/dashboard.css": { type: "text/css", body: page("dashboard.css") },
 };
 
 interface Chat {
@@ -34,9 +39,10 @@ class BadRequest extends Error {
   }
 }
 
-/** Serves the chat page and its small JSON API. There is no real sign-in, so listen on this computer only. */
+/** Serves the chat page, the dashboard and their small JSON API. There is no real sign-in, so listen on this computer only. */
 export function createWebServer(db: DatabaseSync, callModel: CallModel, now: () => Date = () => new Date()): Server {
   const chats = new Map<string, Chat>();
+  const tests = testResults(savedRuns());
 
   /** The customer is fixed here. Later requests carry only the chat ID, so they cannot switch to another account. */
   function startChat(email: string) {
@@ -57,6 +63,8 @@ export function createWebServer(db: DatabaseSync, callModel: CallModel, now: () 
       const customers = db.prepare("SELECT u.email, u.name, a.name AS company FROM users u JOIN accounts a ON a.id = u.account_id ORDER BY u.rowid").all();
       return { status: 200, body: customers };
     }
+    // Test results and saved chats stay apart, so a test never looks like a customer. Only counts leave the database.
+    if (request.method === "GET" && path === "/api/dashboard") return { status: 200, body: { tests, chats: flagCounts(db) } };
     if (request.method !== "POST") throw new BadRequest(404, "Not found");
     const body = await readJson(request);
     if (path === "/api/chats") return { status: 201, body: startChat(field(body, "email")) };

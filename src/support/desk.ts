@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { FlagReason } from "../agent/flags.ts";
+import { FLAG_REASONS, type FlagReason } from "../agent/flags.ts";
 import { ticketNumber } from "../agent/tickets.ts";
 
 /** The support team's side. It sees every customer, so nothing here may be reachable from a chat. */
@@ -69,6 +69,21 @@ export function flagDetails(db: DatabaseSync, number: string) {
 /** Returns false if there is no such flag, or if it was cleared before. */
 export function clearFlag(db: DatabaseSync, number: string, now: Date): boolean {
   return db.prepare("UPDATE chat_flags SET cleared_at = ? WHERE id = ? AND cleared_at IS NULL").run(now.toISOString(), flagId(number)).changes === 1;
+}
+
+/** How many saved chats have a flag, by reason. A cleared flag still counts, but no longer waits for a person. */
+export function flagCounts(db: DatabaseSync) {
+  const count = (sql: string, ...values: string[]) => Number(db.prepare(sql).get(...values)!.n);
+  return {
+    chats: count("SELECT count(*) AS n FROM chats"),
+    flagged: count("SELECT count(DISTINCT chat_id) AS n FROM chat_flags"),
+    // A chat has at most one flag per reason, so counting flags counts chats.
+    reasons: FLAG_REASONS.map((reason) => ({
+      reason,
+      chats: count("SELECT count(*) AS n FROM chat_flags WHERE reason = ?", reason),
+      waiting: count("SELECT count(*) AS n FROM chat_flags WHERE reason = ? AND cleared_at IS NULL", reason),
+    })),
+  };
 }
 
 /** Companies with several flagged chats. A person decides what to do about them. */
