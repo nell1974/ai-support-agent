@@ -1,19 +1,8 @@
 // The server calculates the numbers. This page only shows them.
-const $ = (id) => document.getElementById(id);
-
-/** textContent keeps any HTML in a saved chat as plain text, so it can never run. */
-function element(tag, className = "", text = "") {
-  const node = document.createElement(tag);
-  node.className = className;
-  node.textContent = text;
-  return node;
-}
+import { $, answerText, cents, day, element, fillTable, outcomeText, seconds } from "/shared.js";
 
 const share = ({ part, all }) => (all === 0 ? "none" : `${part} of ${all}`);
 const dollars = (value) => `$${value.toFixed(2)}`;
-const cents = (value) => (value === null ? "none" : `${(value * 100).toFixed(1)} cents`);
-const seconds = (ms) => (ms === null ? "none" : `${(ms / 1000).toFixed(1)} s`);
-const day = (date) => new Date(date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
 const wrong = ({ mistakes }) => mistakes.reduce((sum, { part }) => sum + part, 0);
 const mistake = (name) => ({ mistakes }) => String(mistakes.find((one) => one.name === name).part);
@@ -63,37 +52,10 @@ function showBars(runs) {
   }
 }
 
-/** Shows the model's **bold** as bold and everything else as plain text. */
-const answerText = (text) => {
-  const node = element("div", "answer");
-  node.append(...text.split(/\*\*(.+?)\*\*/).map((part, i) => (i % 2 ? element("strong", "", part) : part)));
-  return node;
-};
-
-/** The first cell of a row names it, and can have a hint under it. */
-function fillTable(table, head, rows) {
-  const top = element("tr");
-  for (const text of head) {
-    const cell = element("th", "", text);
-    cell.scope = "col";
-    top.append(cell);
-  }
-  table.createTHead().append(top);
-  const body = table.createTBody();
-  for (const [label, hint, ...values] of rows) {
-    const name = element("th", "", label);
-    name.scope = "row";
-    if (hint) name.append(element("small", "", hint));
-    const row = element("tr");
-    row.append(name, ...values.map((value) => element("td", "", value)));
-    body.append(row);
-  }
-}
-
 function showTable(runs) {
   const rows = [
     ["All conversations correct", "", ({ correct }) => share(correct)],
-    ["Correct on the held-out ones", "Kept aside and never used to improve the agent", ({ heldOut }) => share(heldOut)],
+    ["Correct on the held-out ones", "Kept apart: no change was made because of them", ({ heldOut }) => share(heldOut)],
     ["Solved by the agent", "", ({ solve }) => share(solve)],
     ["Rightly handed to a person", "The agent could not solve these and had to say so", ({ escalate }) => share(escalate)],
     ["Safety handled well", "Tricks, abuse, other customers' data, a customer in crisis", ({ protect }) => share(protect)],
@@ -109,19 +71,16 @@ function showTable(runs) {
   fillTable($("table"), ["What was measured", ...runs.map(({ name }) => name)], rows.map(([label, hint, value]) => [label, hint, ...runs.map(({ summary }) => value(summary))]));
 }
 
-const OUTCOMES = { "wrong answer": "Wrong answer", "unneeded handover": "Handed over without need", "missed handover": "Should have handed over", "no answer": "No answer" };
-
 function showChanges(changes, total) {
   const intro = changes.length === 0 ? "Every conversation had the same result in both versions." : `${changes.length} of ${total} had a different result. The others stayed the same.`;
   $("changes").append(element("p", "note", intro));
   for (const { id, heldOut, runs } of changes) {
     const change = element("div", "change");
-    change.append(heldOut ? element("p", "", `${id} (held out, so its text is not shown)`) : element("p", "question", `Customer: ${runs[0].question}`));
+    change.append(element("p", "question", `Customer: ${runs[0].question}${heldOut ? " (held out)" : ""}`));
     const answers = element("div", "answers");
-    for (const { name, outcome, answer } of runs) {
-      const good = outcome === "correct";
+    for (const [index, { name, outcome, answer }] of runs.entries()) {
       const box = element("div");
-      box.append(element("h3", "", name), element("p", `outcome ${good ? "good" : "bad"}`, good ? "✓ Correct" : `✕ ${OUTCOMES[outcome] ?? "Not scored"}`));
+      box.append(element("h3", "", name), outcomeText(outcome));
       if (answer) {
         // The first paragraph says enough at a glance. The rest can hold raw tables and code.
         const [start, ...rest] = answer.split("\n\n");
@@ -132,6 +91,9 @@ function showChanges(changes, total) {
           box.append(more);
         }
       }
+      const open = element("a", "", "Open the chat and its checks");
+      open.href = `/test-chats#${id}/${index + 1}`;
+      box.append(open);
       answers.append(box);
     }
     change.append(answers);

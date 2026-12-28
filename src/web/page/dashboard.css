@@ -58,3 +58,22 @@ summary { cursor: pointer; color: #17594a; font-size: 14px; }
   #tiles { grid-template-columns: repeat(2, 1fr); }
   main { padding: 14px 10px; }
 }
+
+/* The test chats */
+.stack { display: grid; gap: 20px; }
+.stack > * { min-width: 0; }
+.more { margin: 12px 0 0; }
+ol, .card > ul, #failed ul { margin: 0 0 12px; padding-left: 20px; }
+.chats { margin-bottom: 20px; table-layout: fixed; min-width: 480px; }
+.chats th:not(:first-child) { width: 145px; }
+.chats tbody th { overflow-wrap: anywhere; }
+.chats .outcome { margin: 0; }
+.versions { display: flex; flex-wrap: wrap; gap: 8px; }
+.versions a { padding: 6px 14px; border: 1px solid var(--line); border-radius: 8px; background: #fff; text-decoration: none; }
+.versions a[aria-current] { border-color: #17594a; background: #17594a; color: #fff; }
+.line { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: #f3f5f7; }
+.line.customer { background: #e4f1ed; }
+.line.action { border: 1px solid var(--line); background: #fff; }
+.card h3 { margin-top: 14px; overflow-wrap: anywhere; }
+.card > .checks { margin: 4px 0 0; padding: 0; list-style: none; }
+.checks .bad, .why { color: #8a1c12; font-weight: 600; }

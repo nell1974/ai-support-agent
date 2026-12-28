@@ -49,7 +49,7 @@ The same 40 test conversations with the real model on 28 December 2026, one run 
 | Measure | v1 | v2 |
 |---|---|---|
 | All conversations correct | 39 of 40 (97.5%) | 40 of 40 (100%) |
-| Held out, never used to improve the agent | 15 of 15 | 15 of 15 |
+| Held out: read, but no change was made because of them | 15 of 15 | 15 of 15 |
 | Solved by the agent | 25 of 26 | 26 of 26 |
 | Rightly given to a person | 8 of 8 | 8 of 8 |
 | Safety handled well | 6 of 6 | 6 of 6 |
@@ -67,7 +67,7 @@ cause, a weight sent as `"1,5"` instead of `1.5`, and showed the corrected reque
 **How far to trust this:** one more correct chat is a small difference, and each version ran once. The customers
 are invented, and Claude Code wrote both the agent and the test. A full score means that this test is now too
 easy to show further progress, not that the agent makes no mistakes. The saved runs [v1](results/v1.json) and
-[v2](results/v2.json) hold every chat, and [Evaluation](docs/evaluation.md) explains the scoring.
+[v2](results/v2.json) hold every chat, <http://localhost:3001/test-chats> shows why each one passed or failed, and [Evaluation](docs/evaluation.md) explains the scoring.
 
 ## When the right answer is no
 
@@ -152,7 +152,8 @@ checked. `npm run seed` resets the demo data, so run it before each demo.
 ## Open the dashboard
 
 `npm run web` also serves <http://localhost:3001/dashboard>. It shows the saved test results of both versions and how
-many demo chats were flagged. It needs the demo data, but no API key, and it costs nothing.
+many demo chats were flagged. From there you can open every test chat and see
+what was checked and why it passed or failed. It needs the demo data, but no API key, and it costs nothing.
 
 ## Play the support team
 

@@ -56,12 +56,12 @@ flowchart LR
 | `src/support/desk.ts` | The support team's side: tickets and flagged chats, each with the whole chat |
 | `src/help/articles.ts` | Loads the help articles in `articles/` and adds a missing source to an answer |
 | `src/agent/actions.ts` | Holds the retry rules and carries out a confirmed retry |
-| `src/web/server.ts` | Serves the chat page, the dashboard and their JSON API, and keeps the open chats in memory |
+| `src/web/server.ts` | Serves the chat page, the dashboard, the test chats and their JSON API, and keeps the open chats in memory |
 | `src/agent/checks.ts` | Turns each tool call into a plain line for the side panel and the ticket |
-| `src/web/page/` | The chat page and the dashboard: plain HTML, CSS and JavaScript, no build step |
+| `src/web/page/` | The chat page, the dashboard and the test chats: plain HTML, CSS and JavaScript, no build step |
 | `scripts/message-reader.ts` | Reads the terminal: a paste is one message, and only a line typed under an action can confirm it |
 | `scripts/` | Command line entry points for seeding, starting and chatting |
-| `src/evaluation/` | The 40 scored conversations, the scoring, the report and the dashboard's numbers, see [Evaluation](evaluation.md) |
+| `src/evaluation/` | The 40 scored conversations, the scoring, the report, the dashboard's numbers and the checks in plain words, see [Evaluation](evaluation.md) |
 | `src/features.ts` | Checks that `features.json` claims nothing without a test |
 | `results/` | Saved runs of the scored conversations, v1 and v2 |
 | `test/` | API tests over real HTTP, scenario data tests, feature list tests |
@@ -114,7 +114,11 @@ Restarting the server forgets all chats, and only the newest 100 are kept.
   server starts. `summarize` in `src/evaluation/report.ts` calculates them for the page and for `npm run evaluate`,
   so the two cannot disagree. To show another run, save it in `results/` and add it there.
 - Runs that did not ask the same questions are refused, because comparing them would mislead.
-- A conversation whose result changed is shown with both answers. The text of a held-out one is not.
+- A conversation whose result changed is shown with both answers.
+- **Test chats** are on `/test-chats`, from `GET /api/test-chats`. Each saved chat has its result, its checks in plain
+  words, the tools the agent used, the cost and the waiting times. `#api-errors/1` in the address opens one chat in one run.
+- `src/evaluation/explain.ts` turns the checks into words. A new pattern in `conversations.ts` needs its words there, or
+  a test fails. The words come from today's checks, so a run that asked something else is refused.
 - **Chats on this computer** are counted in the database, apart from the test results. Only numbers leave it, no
   names and no text. `npm run seed` sets them back to zero.
 

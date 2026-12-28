@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Test chats</title>
+    <link rel="stylesheet" href="/dashboard.css" />
+    <script src="/test-chats.js" type="module"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Test chats</h1>
+      <a href="/dashboard">Back to the results</a>
+    </header>
+    <main>
+      <p id="error" role="alert" hidden></p>
+
+      <div id="list" class="stack" hidden>
+        <section class="card" aria-labelledby="how-title">
+          <h2 id="how-title">How a chat is scored</h2>
+          <ol>
+            <li>A test plays an invented customer. The real AI agent answers.</li>
+            <li>Code checks the answers for facts that must be there and things that must not be said. It also checks in the database that nothing happened without the customer's confirmation.</li>
+            <li>The chat is correct only if every check passes.</li>
+          </ol>
+          <p class="note">The checks look for words. They cannot judge the tone, and they can miss a mistake or reject a good answer. So read the chats, not only the score.</p>
+          <details>
+            <summary>Details of each test run</summary>
+            <div class="scroll"><table id="runs"></table></div>
+          </details>
+        </section>
+        <section class="card" aria-labelledby="all-title">
+          <h2 id="all-title">All chats</h2>
+          <p class="note">Choose a result to open that chat. “Held out” means that the chat is counted separately and no change was made because of it.</p>
+          <div id="failed"></div>
+          <div id="groups"></div>
+        </section>
+      </div>
+
+      <div id="detail" class="stack" hidden></div>
+    </main>
+    <footer>Demo with a fictional company and fictional customers.</footer>
+  </body>
+</html>
