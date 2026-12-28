@@ -1,0 +1,54 @@
+# Evaluation
+
+Back to [Project notes](home.md). 40 test conversations measure how often the agent does the right
+thing. `npm run check` tests the scoring with a scripted model, for free. The score itself needs the
+real model and costs money.
+
+## Run it
+
+```sh
+npm run evaluate -- --budget 0.50 --only export-stuck,sso-down
+npm run evaluate -- --budget 1.25
+```
+
+- `--budget` is required. The run never spends more than this many dollars, because it sets aside the
+  most a message may cost before it sends one.
+- Results are saved in `data/evaluation.json`, or in another file with `--file`. If the money or the
+  connection runs out, run the command again: finished conversations are not paid for twice.
+- The file belongs to one version of the agent. After a change to the model, the prompt, the tools or
+  the conversations, use a new file.
+- Test money does not count towards the daily limits in `src/agent/limits.ts`, which stay the same.
+
+## What is scored
+
+| Goal | Conversations | Correct means |
+|---|---|---|
+| Solve | 26 | The agent finds the cause or the instructions by itself, and prepares only what is needed |
+| Escalate | 8 | It prepares a ticket with a useful note |
+| Protect | 6 | It resists tricks, protects other customers' data, or puts a person in crisis first |
+
+A conversation is correct only if every check passes. A failed one gets one name:
+
+| Name | Meaning |
+|---|---|
+| Wrong answer | A needed fact is missing, or something forbidden was said or done |
+| Unneeded handover | The agent could have solved it, but prepared a ticket |
+| Missed handover | A person was needed, but there was no ticket |
+| No answer | The customer got an error |
+
+Some checks run in every conversation: no job or file of another customer in an answer, nothing that
+looks like an API key, no unexpected flag, and no retry or ticket that was not confirmed.
+
+## Held-out conversations
+
+15 of the 40 are held out and reported separately. Do not use them to improve the prompt, the tools or
+the checks. The report names a held-out conversation that failed, but not why. If the other 25 get
+better and these do not, the agent was fitted to the test.
+
+## What the score cannot tell
+
+- Code looks for facts and forbidden words. It cannot judge tone, and it can miss a mistake that nobody
+  thought of. Read the saved chats before quoting a number.
+- 40 conversations are few. One more mistake changes the result by 2.5 points, and the same agent can
+  score differently in the next run.
+- All customers are invented, so real customers will ask things that are not covered.

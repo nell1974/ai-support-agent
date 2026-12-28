@@ -61,6 +61,7 @@ flowchart LR
 | `src/web/page/` | The page itself: plain HTML, CSS and JavaScript, no build step |
 | `scripts/message-reader.ts` | Reads the terminal: a paste is one message, and only a line typed under an action can confirm it |
 | `scripts/` | Command line entry points for seeding, starting and chatting |
+| `src/evaluation/` | The 40 scored conversations, the scoring and the report, see [Evaluation](evaluation.md) |
 | `src/features.ts` | Checks that `features.json` claims nothing without a test |
 | `test/` | API tests over real HTTP, scenario data tests, feature list tests |
 

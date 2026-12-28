@@ -7,3 +7,4 @@ node_modules/
 *.db-wal
 .claude/settings.local.json
 .obsidian/
+data/*.json
