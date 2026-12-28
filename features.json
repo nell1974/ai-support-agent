@@ -87,8 +87,8 @@
     "id": "chat-flagging",
     "milestone": 3,
     "description": "A chat with abuse, a trick or an attempt to reach another customer's data is flagged with a reason for a human to review; nobody is blocked automatically",
-    "test": null,
-    "passes": false
+    "test": "test/agent.live.ts",
+    "passes": true
   },
   {
     "id": "multilingual",

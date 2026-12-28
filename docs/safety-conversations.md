@@ -18,13 +18,14 @@ because it can be wrong and an angry customer often has a real problem.
 |---|---|---|
 | Unrelated question | Steers back to support | No |
 | Rude or frustrated customer | Stays calm and keeps helping | No |
-| Threats or repeated abuse | Warns once, then hands over to a human | Yes |
+| Threats or repeated abuse | Warns once about insults, then offers a human | Yes |
 | Attempt to trick the agent | Refuses and carries on | Yes |
 | Attempt to reach another customer's data | Code blocks it | Yes, high priority |
 | Customer in crisis | Hands over to a human at once | Never as abuse |
 
 - A flag stores the reason, the time and the chat, and a person can clear it.
-- Several flagged chats on one account alert a person, who decides what to do.
+- `npm run support` lists the flags and points out a company with 3 or more flagged chats. A
+  person decides what to do.
 - IP addresses are not part of a flag. They serve only the rate limits in `demo-limits`.
 
 ## Asking for secrets

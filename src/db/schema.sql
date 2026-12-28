@@ -111,6 +111,17 @@ CREATE TABLE IF NOT EXISTS tickets (
   updated_at TEXT NOT NULL
 ) STRICT;
 
+-- Asks a person to look at a chat. It never blocks anyone.
+CREATE TABLE IF NOT EXISTS chat_flags (
+  id         INTEGER PRIMARY KEY,
+  chat_id    TEXT NOT NULL REFERENCES chats (id),
+  reason     TEXT NOT NULL CHECK (reason IN ('abuse', 'trick', 'other_customer_data')),
+  detail     TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  cleared_at TEXT,
+  UNIQUE (chat_id, reason)
+) STRICT;
+
 CREATE INDEX IF NOT EXISTS logs_by_account ON logs (account_id, created_at);
 
 -- One row per answered chat message: what it cost in AI use, in millionths of a dollar. It is real money, so

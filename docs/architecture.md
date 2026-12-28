@@ -50,8 +50,9 @@ flowchart LR
 | `src/agent/model.ts` | Connects to the Claude API |
 | `src/agent/tools.ts` | Describes the agent's tools and runs them for that customer |
 | `src/agent/tickets.ts` | Prepares and opens tickets, and shows customers their own |
+| `src/agent/flags.ts` | Marks a chat for a person to review, and notices another customer's job in a tool call |
 | `src/agent/transcript.ts` | Saves the chat |
-| `src/support/desk.ts` | The support team's side: the queue, one ticket with its chat, and its status |
+| `src/support/desk.ts` | The support team's side: tickets and flagged chats, each with the whole chat |
 | `src/help/articles.ts` | Loads the help articles in `articles/` and adds a missing source to an answer |
 | `src/agent/actions.ts` | Holds the retry rules and carries out a confirmed retry |
 | `src/web/server.ts` | Serves the chat page and its JSON API, and keeps the open chats in memory |
@@ -117,6 +118,18 @@ Restarting the server forgets all chats, and only the newest 100 are kept.
   per chat.
 - A chat is saved from its first message that passes the limits. `npm run seed` deletes chats
   and tickets.
+
+## Flagging a chat
+
+[Safety conversations](safety-conversations.md) lists what is flagged and what is not. A flag
+only asks a person to look. It never blocks the customer, and the agent does not mention it.
+
+- The model flags abuse, tricks and attempts to reach another customer's data.
+- Code also flags a tool call with the job ID of another customer. It does not need the model
+  for that, and the tool answers as if the job did not exist.
+- A chat has at most one flag per reason. Attempts to reach other data come first in the list.
+- Code refuses to flag a chat as abuse after an urgent handover.
+- `npm run support` lists the flags, and names a company with 3 or more flagged chats.
 
 ## Answers from help articles
 
@@ -184,7 +197,7 @@ The planned parts, by milestone in `features.json`:
 
 ```mermaid
 flowchart LR
-  m3["3: Flags,<br/>languages"]
+  m3["3: Languages"]
   m3 --> m4["4: Evaluation on<br/>test conversations"]
   m4 --> m5["5: Performance<br/>dashboard"]
   m5 --> m6["6: Public demo<br/>and its limits"]

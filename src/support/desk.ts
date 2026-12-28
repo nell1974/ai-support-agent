@@ -1,4 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
+import type { FlagReason } from "../agent/flags.ts";
 import { ticketNumber } from "../agent/tickets.ts";
 
 /** The support team's side. It sees every customer, so nothing here may be reachable from a chat. */
@@ -7,6 +8,7 @@ export const TICKET_STATUSES = ["open", "in_progress", "solved"] as const;
 export type TicketStatus = (typeof TICKET_STATUSES)[number];
 
 const rowId = (number: string) => Number(/^PW-(\d+)$/i.exec(number)?.[1] ?? Number.NaN) - 1000;
+const flagId = (number: string) => Number(/^F-(\d+)$/i.exec(number)?.[1] ?? 0);
 const text = (value: unknown) => String(value);
 
 /** Unsolved tickets: urgent ones first, then the oldest. */
@@ -44,4 +46,39 @@ export function chatLines(db: DatabaseSync, chatId: string) {
 /** Returns false if the ticket does not exist. */
 export function setTicketStatus(db: DatabaseSync, number: string, status: TicketStatus, now: Date): boolean {
   return db.prepare("UPDATE tickets SET status = ?, updated_at = ? WHERE id = ?").run(status, now.toISOString(), rowId(number) || 0).changes === 1;
+}
+
+const FLAGS = `SELECT f.id, f.reason, f.detail, f.chat_id, f.cleared_at, u.name, a.name AS company
+  FROM chat_flags f JOIN chats c ON c.id = f.chat_id JOIN users u ON u.id = c.user_id JOIN accounts a ON a.id = c.account_id`;
+
+const flagRow = (row: Record<string, unknown>) => ({
+  number: `F-${row.id}`, reason: row.reason as FlagReason, priority: row.reason === "other_customer_data" ? "high" : "normal",
+  detail: text(row.detail), name: text(row.name), company: text(row.company),
+});
+
+/** Flags that nobody has cleared yet. Attempts to reach another customer's data come first. */
+export function flaggedChats(db: DatabaseSync) {
+  return db.prepare(`${FLAGS} WHERE f.cleared_at IS NULL ORDER BY f.reason = 'other_customer_data' DESC, f.id`).all().map(flagRow);
+}
+
+export function flagDetails(db: DatabaseSync, number: string) {
+  const row = db.prepare(`${FLAGS} WHERE f.id = ?`).get(flagId(number));
+  return row && { ...flagRow(row), cleared: row.cleared_at !== null, chat: chatLines(db, text(row.chat_id)) };
+}
+
+/** Returns false if there is no such flag, or if it was cleared before. */
+export function clearFlag(db: DatabaseSync, number: string, now: Date): boolean {
+  return db.prepare("UPDATE chat_flags SET cleared_at = ? WHERE id = ? AND cleared_at IS NULL").run(now.toISOString(), flagId(number)).changes === 1;
+}
+
+/** Companies with several flagged chats. A person decides what to do about them. */
+export function flaggedCompanies(db: DatabaseSync, atLeast = 3) {
+  return db
+    .prepare(
+      `SELECT a.name AS company, count(DISTINCT c.id) AS chats
+       FROM chat_flags f JOIN chats c ON c.id = f.chat_id JOIN accounts a ON a.id = c.account_id
+       WHERE f.cleared_at IS NULL GROUP BY a.id HAVING chats >= ? ORDER BY chats DESC`,
+    )
+    .all(atLeast)
+    .map((row) => ({ company: text(row.company), chats: Number(row.chats) }));
 }

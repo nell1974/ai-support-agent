@@ -31,6 +31,8 @@ function label(name: string, args: Record<string, unknown>): string {
       return "Read the customer's tickets";
     case "hand_over_urgently":
       return "Handed the chat over to a person at once";
+    case "flag_chat":
+      return `Flagged the chat for a person to review: ${String(args.reason).replaceAll("_", " ")}`;
     default:
       return `Tried an unknown tool: ${name}`;
   }

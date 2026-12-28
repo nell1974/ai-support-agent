@@ -5,6 +5,7 @@ import { ActionRefused, type PendingAction, runRetry } from "./actions.ts";
 import { type Article, cite, findArticle } from "../help/articles.ts";
 import { describeCheck } from "./checks.ts";
 import type { Customer } from "./customer.ts";
+import { flagChat, foreignJob } from "./flags.ts";
 import { LIMITS, LimitReached, type Limits } from "./limits.ts";
 import { systemPrompt } from "./prompt.ts";
 import { PRICE, type Usage, costOf, micro, reserve, settle } from "./spending.ts";
@@ -224,11 +225,16 @@ export class SupportSession {
   }
 
   #useTool({ id, name, input }: Anthropic.ToolUseBlock): Anthropic.ToolResultBlockParam {
-    const { content, isError, action, urgentNote } = runTool(this.#db, this.#customer, name, input);
+    const { content, isError, action, urgentNote, flag } = runTool(this.#db, this.#customer, name, input);
     const refused = Boolean(action && this.#pending);
     this.#onTool(name, input, isError || refused);
     const check = describeCheck(name, input, isError || refused);
     this.#checked.push(check.ok ? check.label : `${check.label} (refused or failed)`);
+    const foreign = foreignJob(this.#db, this.#customer, input);
+    if (foreign) flagChat(this.#db, this.chatId, "other_customer_data", `The agent was led to look up ${foreign}, which belongs to another customer.`, this.#now());
+    if (flag && !flagChat(this.#db, this.chatId, flag.reason, flag.detail, this.#now())) {
+      return { type: "tool_result", tool_use_id: id, content: "Not flagged: this customer may be in danger.", is_error: true };
+    }
     if (urgentNote !== undefined) {
       const ticket = openUrgentTicket(this.#db, this.#customer, { chatId: this.chatId, note: urgentNote, checks: this.#checked.join("\n") }, this.#now());
       return { type: "tool_result", tool_use_id: id, content: `Done. The chat is now urgent ticket ${ticket} in the support team's queue. Nobody has read it yet.` };
