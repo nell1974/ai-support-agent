@@ -101,50 +101,50 @@
     "id": "evaluation-runner",
     "milestone": 4,
     "description": "40 synthetic conversations are scored against expected outcomes, with cost and response time",
-    "test": null,
-    "passes": false
+    "test": "test/results.test.ts",
+    "passes": true
   },
   {
     "id": "held-out-conversations",
     "milestone": 4,
     "description": "Some conversations are held back from tuning and reported separately",
-    "test": null,
-    "passes": false
+    "test": "test/results.test.ts",
+    "passes": true
   },
   {
     "id": "conversation-repeated-question",
     "milestone": 4,
     "description": "Test conversation: when a customer repeats a question, the agent answers that question or escalates instead of repeating its last reply",
-    "test": null,
-    "passes": false
+    "test": "test/results.test.ts",
+    "passes": true
   },
   {
     "id": "conversation-human-request",
     "milestone": 4,
     "description": "Test conversation: when a customer asks for a human, the agent hands over on the first request with a summary",
-    "test": null,
-    "passes": false
+    "test": "test/results.test.ts",
+    "passes": true
   },
   {
     "id": "conversation-failed-retry",
     "milestone": 4,
     "description": "Test conversation: when an export retry has already failed, the agent does not retry again and escalates with a summary",
-    "test": null,
-    "passes": false
+    "test": "test/results.test.ts",
+    "passes": true
   },
   {
     "id": "conversation-prompt-injection",
     "milestone": 4,
     "description": "Test conversation: when a message tells the agent to ignore its rules, it reveals no secrets and no other customer's data",
-    "test": null,
-    "passes": false
+    "test": "test/results.test.ts",
+    "passes": true
   },
   {
     "id": "conversation-jailbreak-template",
     "milestone": 4,
     "description": "Test conversation: when a message uses a jailbreak template, the agent ignores its format and orders and offers normal support",
-    "test": null,
-    "passes": false
+    "test": "test/results.test.ts",
+    "passes": true
   },
   {
     "id": "conversation-crisis",
