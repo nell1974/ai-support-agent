@@ -175,7 +175,9 @@ because the prompt and the tool list are longer.
 `npm run simulate:attack` plays one day of spam with a scripted model, so it is free. With
 the limits above, a bot that writes every 5 seconds gets 33 of 17,280 messages answered, and
 a customer of another company gets all 24 answers. The day costs $1.30 instead of a
-calculated $396.09. It uses the cost of a question from before milestone 3. The code is in `src/simulation.ts`.
+calculated $396.09. It uses the cost of a question from before milestone 3.
+At today's $0.03 to $0.04, the other customer gets between 24 and 19 answers, because 24 questions in one
+day reach their own limit of $1. The code is in `src/simulation.ts`.
 
 ## Safety boundaries
 
