@@ -44,11 +44,14 @@ looks like an API key, no unexpected flag, and no retry or ticket that was not c
 `results/` holds the full runs that are quoted, with every chat. `test/results.test.ts` checks the one that
 `features.json` relies on. A saved run shows what that version of the agent did, not what a later one does.
 
-| Run | Correct | Held out | Cost | Not correct |
-|---|---|---|---|---|
-| [2026-12-28](../results/2026-12-28.json) | 39 of 40 | 15 of 15 | $0.84 | `api-errors`: the agent has no tool that reads the saved API requests |
+| Version | What it is | Correct | Held out | Cost | Not correct |
+|---|---|---|---|---|---|
+| [v1](../results/v1.json) | The agent at the end of milestone 3 | 39 of 40 | 15 of 15 | $0.84 | `api-errors`: it could not see the rejected API requests |
+| [v2](../results/v2.json) | v1 with the tool `list_api_requests` | 40 of 40 | 15 of 15 | $0.85 | None |
 
-All 40 chats of this run were also read by Claude, which found no score to be unfair.
+Both ran on 28 December 2026. Claude also read all chats of both runs and found no score to be unfair.
+v2 has a full score, so these 40 conversations can still show a step back, but no further progress. That needs
+harder ones.
 
 ## Held-out conversations
 

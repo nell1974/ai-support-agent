@@ -19,6 +19,8 @@ function label(name: string, args: Record<string, unknown>): string {
       return "Read the list of exports";
     case "get_logs":
       return typeof args.ref_id === "string" ? `Read ${args.service} logs for ${args.ref_id}` : `Read all ${args.service} logs`;
+    case "list_api_requests":
+      return "Read the list of API requests";
     case "check_service_status":
       return "Checked the service status";
     case "propose_export_retry":

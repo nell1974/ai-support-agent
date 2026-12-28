@@ -63,7 +63,7 @@ flowchart LR
 | `scripts/` | Command line entry points for seeding, starting and chatting |
 | `src/evaluation/` | The 40 scored conversations, the scoring and the report, see [Evaluation](evaluation.md) |
 | `src/features.ts` | Checks that `features.json` claims nothing without a test |
-| `results/` | Saved runs of the scored conversations |
+| `results/` | Saved runs of the scored conversations, v1 and v2 |
 | `test/` | API tests over real HTTP, scenario data tests, feature list tests |
 
 ## One account request, step by step

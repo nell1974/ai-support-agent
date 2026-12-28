@@ -50,6 +50,14 @@ export const TOOLS: Anthropic.Tool[] = [
     }),
   },
   {
+    name: "list_api_requests",
+    description:
+      "Lists the requests that the customer's own systems sent to the Parcelwren API, newest first, with the HTTP status, the request body " +
+      "and the response body. Use it when the customer's API calls fail. These requests are not in the logs.",
+    strict: true,
+    input_schema: schema(),
+  },
+  {
     name: "check_service_status",
     description: "Returns the platform-wide health of every Parcelwren service. Use it to rule an incident in or out.",
     strict: true,
@@ -129,6 +137,8 @@ export function runTool(db: DatabaseSync, customer: Customer, name: string, inpu
       if (typeof args.ref_id === "string") query.set("ref_id", args.ref_id);
       return read(db, `${account}/logs?${query}`);
     }
+    case "list_api_requests":
+      return read(db, `${account}/api-requests`);
     case "check_service_status":
       return read(db, "/service-status");
     case "propose_export_retry":
