@@ -55,6 +55,16 @@ npm run chat -- ines@marlow.example
 Limits on messages and daily spending are in `src/agent/limits.ts`. The agent asks before it changes anything. `npm run test:live` checks it against the real
 model, and `npm run seed` resets the demo data.
 
+## Simulate a spam attack
+
+```sh
+npm run simulate:attack
+```
+
+This plays one day of spam from one company with a scripted model, so it needs no key and
+costs nothing. It shows how much the spending limits save and that another company's
+customer still gets every answer.
+
 ## How it is built
 
 The project is developed with Claude Code. Every change goes through a pull request
