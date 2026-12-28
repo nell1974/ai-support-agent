@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Parcelwren Support</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script src="/app.js" type="module"></script>
+  </head>
+  <body>
+    <header>
+      <h1>Parcelwren Support</h1>
+      <label>Demo customer <select id="customer"></select></label>
+      <button id="new-chat" type="button">New chat</button>
+    </header>
+    <main>
+      <section id="chat" aria-label="Chat">
+        <div id="messages" role="log" aria-live="polite"></div>
+        <form id="form">
+          <textarea id="text" rows="2" aria-label="Your message" placeholder="For example: My export is stuck" required></textarea>
+          <button id="send">Send</button>
+        </form>
+      </section>
+      <aside>
+        <h2>What the agent checked</h2>
+        <p id="no-checks">Nothing yet.</p>
+        <ol id="checks"></ol>
+      </aside>
+    </main>
+    <footer>Demo with a fictional company and fictional customers.</footer>
+  </body>
+</html>

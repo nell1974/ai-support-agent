@@ -13,7 +13,7 @@ if (!customer) {
   process.exit(1);
 }
 
-if (!process.env.ANTHROPIC_API_KEY) console.warn("No ANTHROPIC_API_KEY found. See \"Chat with the agent\" in README.md.");
+if (!process.env.ANTHROPIC_API_KEY) console.warn("No ANTHROPIC_API_KEY found. See \"Chat in the terminal\" in README.md.");
 
 const session = new SupportSession(db, customer, claude());
 const reader = new MessageReader(process.stdin, process.stdout);

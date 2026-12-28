@@ -11,6 +11,7 @@
     "typecheck": "tsc",
     "seed": "node scripts/seed.ts",
     "start": "node scripts/serve.ts",
+    "web": "node --env-file-if-exists=.env scripts/web.ts",
     "chat": "node --env-file-if-exists=.env scripts/chat.ts",
     "simulate:attack": "node scripts/simulate-attack.ts",
     "test": "node --test \"test/**/*.test.ts\"",

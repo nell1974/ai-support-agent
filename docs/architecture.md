@@ -15,11 +15,11 @@ flowchart LR
   schema["Tables<br/>src/db/schema.sql"] --> db
 ```
 
-There is no chat page or dashboard yet. The agent runs in the terminal:
+There is no dashboard yet. The agent runs in the terminal and on a local chat page:
 
 ```mermaid
 flowchart LR
-  customer["Customer<br/>npm run chat"] -->|"message"| session["Conversation<br/>src/agent/session.ts"]
+  customer["Customer<br/>npm run chat or npm run web"] -->|"message"| session["Conversation<br/>src/agent/session.ts"]
   customer -->|"confirms one action"| session
   session <-->|"messages and tool calls"| claude["Claude API"]
   session <-->|"reserve, then settle"| spending["Spending limits<br/>src/agent/spending.ts"]
@@ -46,6 +46,9 @@ flowchart LR
 | `src/agent/model.ts` | Connects to the Claude API |
 | `src/agent/tools.ts` | Describes the agent's tools and runs them for that customer |
 | `src/agent/actions.ts` | Holds the retry rules and carries out a confirmed retry |
+| `src/web/server.ts` | Serves the chat page and its JSON API, and keeps the open chats in memory |
+| `src/web/checks.ts` | Turns each tool call into a plain line for the side panel |
+| `src/web/page/` | The page itself: plain HTML, CSS and JavaScript, no build step |
 | `scripts/message-reader.ts` | Reads the terminal: a paste is one message, and only a line typed under an action can confirm it |
 | `scripts/` | Command line entry points for seeding, starting and chatting |
 | `src/features.ts` | Checks that `features.json` claims nothing without a test |
@@ -76,6 +79,19 @@ flowchart LR
 
 If a model call fails, the unfinished turn is forgotten and the customer can send it again.
 A retry that was already carried out stays, and the model is told about it next time.
+
+## The chat page
+
+| Request | Does |
+|---|---|
+| `GET /api/customers` | Lists the demo customers for the menu |
+| `POST /api/chats` | Starts a chat for one customer and returns its random ID |
+| `POST /api/chats/:id/messages` | Sends a message. Returns the answer, the waiting action and what was checked |
+| `POST /api/chats/:id/confirm` | Carries out the waiting action. Only the Confirm button calls it |
+| `POST /api/chats/:id/cancel` | Cancels the waiting action without calling the model |
+
+A chat belongs to one customer from start to end, so switching customers starts a new chat.
+Restarting the server forgets all chats, and only the newest 100 are kept.
 
 ## Spending limits
 
@@ -117,8 +133,14 @@ calculated $396.09. The code is in `src/simulation.ts`.
   signed-in customer to every query.
 - **Confirmation:** the model has no tool that confirms. Only the app can, with the ID of
   the waiting action. In the terminal that is an exact "yes" typed right under the action.
-  A "yes" inside a paste, or entered before the action appeared, does not count.
-- **Demo sign-in:** the terminal chat asks for an email but no password. Add real sign-in
+  A "yes" inside a paste, or entered before the action appeared, does not count. On the page
+  only the Confirm button does it.
+- **Browser:** the page gets answers, action summaries and check labels, never the API key or
+  raw tool results. Error details stay in the terminal. Messages are shown as text, never as HTML.
+- **Other websites:** the page's server refuses requests that come from another site or use
+  another host name, so a site open in the same browser cannot spend the AI money.
+- **Demo sign-in:** the terminal chat asks for an email but no password, and the
+  page lets anyone pick a customer. So it listens on `127.0.0.1`. Add real sign-in
   before anyone else can reach the agent.
 - **Model key:** it stays in the environment and is never in a message to the model.
 - **Retry rules:** an export can be retried once, and only after an attachment timeout.
@@ -133,7 +155,7 @@ flowchart LR
   m3["3: Knowledge base,<br/>escalation, languages"]
   m3 --> m4["4: Evaluation on<br/>test conversations"]
   m4 --> m5["5: Performance<br/>dashboard"]
-  m5 --> m6["6: Chat page and<br/>public demo limits"]
+  m5 --> m6["6: Public demo<br/>and its limits"]
 ```
 
 Their design is not decided here. Add it to this note when the code exists.

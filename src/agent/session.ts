@@ -20,6 +20,12 @@ export interface Reply {
   pending: PendingAction | null;
 }
 
+/** The request does not fit what the chat is doing right now. The message is safe to show. */
+export class ChatConflict extends Error {}
+
+/** Told about every tool the agent used, so an app can show what was checked. */
+export type OnTool = (name: string, input: unknown, isError: boolean) => void;
+
 const bytes = (value: unknown) => Buffer.byteLength(JSON.stringify(value));
 
 /** One conversation with one signed-in customer. */
@@ -30,6 +36,7 @@ export class SupportSession {
   readonly #now: () => Date;
   readonly #system: string;
   readonly #limits: Limits;
+  readonly #onTool: OnTool;
   #messages: Anthropic.MessageParam[] = [];
   /** Facts for the model about confirmed or cancelled actions, sent with the next message. */
   #notes: string[] = [];
@@ -39,12 +46,20 @@ export class SupportSession {
   /** The most tokens that the first `messages` of the conversation can take, together with the prompt and tools. */
   #known: { messages: number; tokens: number };
 
-  constructor(db: DatabaseSync, customer: Customer, callModel: CallModel, now: () => Date = () => new Date(), limits: Limits = LIMITS) {
+  constructor(
+    db: DatabaseSync,
+    customer: Customer,
+    callModel: CallModel,
+    now: () => Date = () => new Date(),
+    limits: Limits = LIMITS,
+    onTool: OnTool = () => {},
+  ) {
     this.#db = db;
     this.#customer = customer;
     this.#callModel = callModel;
     this.#now = now;
     this.#limits = limits;
+    this.#onTool = onTool;
     this.#system = systemPrompt(customer, now());
     // A token is at least one byte. The extra 1,000 cover what the API adds around the tools.
     this.#known = { messages: 0, tokens: bytes([this.#system, TOOLS]) + 1_000 };
@@ -53,19 +68,29 @@ export class SupportSession {
   /** Answers a chat message. Any message cancels a waiting action, because only confirm() may start one. */
   send(text: string): Promise<Reply> {
     return this.#exclusive(() => {
-      if (this.#pending) {
-        this.#notes.push(`The customer did not confirm this action, so it was cancelled: ${this.#pending.summary}`);
-        this.#pending = null;
-      }
+      this.#dropPending();
       return this.#turn(text);
     });
+  }
+
+  /** Cancels the waiting action without asking the model, so it costs nothing. The model hears about it with the next message. */
+  cancel(actionId: string): void {
+    if (this.#busy) throw new ChatConflict("The agent is still answering the previous message");
+    if (this.#pending?.id !== actionId) throw new ChatConflict("This action is not waiting for confirmation");
+    this.#dropPending();
+  }
+
+  #dropPending(): void {
+    if (!this.#pending) return;
+    this.#notes.push(`The customer did not confirm this action, so it was cancelled: ${this.#pending.summary}`);
+    this.#pending = null;
   }
 
   /** Runs the waiting action. Call this from the app's confirm control only, never because of the model's output. */
   confirm(actionId: string): Promise<Reply> {
     return this.#exclusive(async () => {
       const action = this.#pending;
-      if (!action || action.id !== actionId) throw new Error("This action is not waiting for confirmation");
+      if (!action || action.id !== actionId) throw new ChatConflict("This action is not waiting for confirmation");
       this.#pending = null;
       let outcome: string;
       try {
@@ -89,7 +114,7 @@ export class SupportSession {
 
   /** Two turns at once would mix up the conversation and the waiting action. */
   async #exclusive(work: () => Promise<Reply>): Promise<Reply> {
-    if (this.#busy) throw new Error("The agent is still answering the previous message");
+    if (this.#busy) throw new ChatConflict("The agent is still answering the previous message");
     this.#busy = true;
     try {
       return await work();
@@ -171,7 +196,9 @@ export class SupportSession {
 
   #useTool({ id, name, input }: Anthropic.ToolUseBlock): Anthropic.ToolResultBlockParam {
     const { content, isError, action } = runTool(this.#db, this.#customer, name, input);
-    if (action && this.#pending) {
+    const refused = Boolean(action && this.#pending);
+    this.#onTool(name, input, isError || refused);
+    if (refused) {
       return { type: "tool_result", tool_use_id: id, content: "Another action is already waiting for the customer.", is_error: true };
     }
     if (action) this.#pending = action;

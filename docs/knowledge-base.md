@@ -47,8 +47,10 @@ job and time.
 |---|---|
 | `Demo data is missing or out of date` | `npm run seed` |
 | Demo times look old | `npm run seed` |
-| The chat finds no `ANTHROPIC_API_KEY` | Follow "Chat with the agent" in the project `README.md` |
+| The chat finds no `ANTHROPIC_API_KEY` | Follow "Chat in the terminal" in the project `README.md` |
 | Port 3000 is in use | Set the `PORT` environment variable before `npm start` |
+| Port 3001 is in use | Close the other `npm run web`, or set `PORT` before `npm run web` |
+| The page says the agent could not answer | The reason is in the terminal that runs `npm run web` |
 | An import cannot be found | Node runs the TypeScript directly, so imports need `.ts` |
 | Node cannot run the TypeScript files | Check that `node --version` is 24 or newer |
 

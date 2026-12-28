@@ -38,7 +38,20 @@ The API is read-only and listens on `http://127.0.0.1:3000`.
 Account lists are newest first and accept `limit` (default 50, at most 200). Add an
 id to the path of a job or API request to get only that one.
 
-## Chat with the agent
+## Open the chat page
+
+The page needs an API key. Create it with steps 1 and 2 of the next section, then run:
+
+```sh
+npm run seed
+npm run web
+```
+
+Open <http://localhost:3001> and pick a demo customer. Maya's stuck export can be retried.
+Ines's was already retried, so a second retry is refused. The side panel shows what the agent
+checked. `npm run seed` resets the demo data, so run it before each demo.
+
+## Chat in the terminal
 
 The agent uses the Claude API, which is billed separately from a claude.ai plan.
 
