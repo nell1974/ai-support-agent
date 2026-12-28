@@ -15,8 +15,19 @@ flowchart LR
   schema["Tables<br/>src/db/schema.sql"] --> db
 ```
 
-The agent's tools and its one action exist in `src/agent/`, but nothing calls them yet.
-There is no chat or dashboard.
+There is no chat page or dashboard yet. The agent runs in the terminal:
+
+```mermaid
+flowchart LR
+  customer["Customer<br/>npm run chat"] -->|"message"| session["Conversation<br/>src/agent/session.ts"]
+  customer -->|"confirms one action"| session
+  session <-->|"messages and tool calls"| claude["Claude API"]
+  session --> tools["Tools for this customer<br/>src/agent/tools.ts"]
+  tools -->|"read"| router["Router<br/>src/api/router.ts"]
+  session -->|"only after a confirmation"| actions["Export retry<br/>src/agent/actions.ts"]
+  router --> db[("SQLite")]
+  actions --> db
+```
 
 | Part | Job |
 |---|---|
@@ -26,6 +37,9 @@ There is no chat or dashboard.
 | `src/db/schema.sql` | Defines the tables, see [Database](database.md) |
 | `src/db/seed.ts` | Replaces all data with the [support scenarios](company.md) |
 | `src/agent/customer.ts` | Finds the signed-in customer and their account |
+| `src/agent/session.ts` | Runs one conversation: calls the model, runs its tools, holds the action that waits |
+| `src/agent/prompt.ts` | Tells the model how to investigate and what it may not do |
+| `src/agent/model.ts` | Connects to the Claude API |
 | `src/agent/tools.ts` | Describes the agent's tools and runs them for that customer |
 | `src/agent/actions.ts` | Holds the retry rules and carries out a confirmed retry |
 | `scripts/` | Command line entry points for seeding and starting |
@@ -41,6 +55,20 @@ There is no chat or dashboard.
 5. The server sends the result as JSON. An unexpected error gives a plain 500, and
    the details go to the server output only.
 
+## One chat message, step by step
+
+1. A waiting action is cancelled, because a chat message is never a confirmation.
+2. The model gets the conversation and the tool list. It answers or asks for tools.
+3. Code runs the tools for the signed-in customer and returns the results. Steps 2 and 3
+   repeat, up to 10 model calls.
+4. If the model proposed a retry, the customer sees a summary written by code, not by the
+   model. Nothing has changed yet.
+5. If the customer confirms, code checks the rules again, starts the retry and tells the
+   model what happened.
+
+If a model call fails, the unfinished turn is forgotten and the customer can send it again.
+A retry that was already carried out stays, and the model is told about it next time.
+
 ## Safety boundaries
 
 - **Account separation:** every customer query filters on the account ID. The caller
@@ -52,6 +80,11 @@ There is no chat or dashboard.
   and its single action adds a retry of an export.
 - **Agent tools:** no tool accepts an account. The code adds the account of the
   signed-in customer to every query.
+- **Confirmation:** the model has no tool that confirms. Only the app can, with the ID of
+  the waiting action. In the terminal that is an exact "yes" right under the action.
+- **Demo sign-in:** the terminal chat asks for an email but no password. Add real sign-in
+  before anyone else can reach the agent.
+- **Model key:** it stays in the environment and is never in a message to the model.
 - **Retry rules:** an export can be retried once, and only after an attachment timeout.
   The rules run when the retry is proposed and again when it is carried out.
 
@@ -61,7 +94,7 @@ The planned parts, by milestone in `features.json`:
 
 ```mermaid
 flowchart LR
-  m2["2: Agent with tools,<br/>confirmation, account isolation"] --> m3["3: Knowledge base,<br/>escalation, languages"]
+  m3["3: Knowledge base,<br/>escalation, languages"]
   m3 --> m4["4: Evaluation on<br/>test conversations"]
   m4 --> m5["5: Performance<br/>dashboard"]
   m5 --> m6["6: Chat page and<br/>public demo limits"]

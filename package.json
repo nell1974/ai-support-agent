@@ -11,14 +11,16 @@
     "typecheck": "tsc",
     "seed": "node scripts/seed.ts",
     "start": "node scripts/serve.ts",
+    "chat": "node --env-file-if-exists=.env scripts/chat.ts",
     "test": "node --test \"test/**/*.test.ts\"",
+    "test:live": "node --env-file-if-exists=.env --test test/agent.live.ts",
     "check": "npm run typecheck && npm test"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "typescript": "^7.1.2"
-  },
-  "dependencies": {
-    "@anthropic-ai/sdk": "^1.25.0"
   }
 }
