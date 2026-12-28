@@ -42,7 +42,8 @@ flowchart LR
 | `src/agent/model.ts` | Connects to the Claude API |
 | `src/agent/tools.ts` | Describes the agent's tools and runs them for that customer |
 | `src/agent/actions.ts` | Holds the retry rules and carries out a confirmed retry |
-| `scripts/` | Command line entry points for seeding and starting |
+| `scripts/message-reader.ts` | Reads the terminal: a paste is one message, and only a line typed under an action can confirm it |
+| `scripts/` | Command line entry points for seeding, starting and chatting |
 | `src/features.ts` | Checks that `features.json` claims nothing without a test |
 | `test/` | API tests over real HTTP, scenario data tests, feature list tests |
 
@@ -81,7 +82,8 @@ A retry that was already carried out stays, and the model is told about it next 
 - **Agent tools:** no tool accepts an account. The code adds the account of the
   signed-in customer to every query.
 - **Confirmation:** the model has no tool that confirms. Only the app can, with the ID of
-  the waiting action. In the terminal that is an exact "yes" right under the action.
+  the waiting action. In the terminal that is an exact "yes" typed right under the action.
+  A "yes" inside a paste, or entered before the action appeared, does not count.
 - **Demo sign-in:** the terminal chat asks for an email but no password. Add real sign-in
   before anyone else can reach the agent.
 - **Model key:** it stays in the environment and is never in a message to the model.

@@ -1,8 +1,8 @@
-import { createInterface } from "node:readline/promises";
 import { signIn } from "../src/agent/customer.ts";
 import { claude } from "../src/agent/model.ts";
 import { type Reply, SupportSession } from "../src/agent/session.ts";
 import { openDemoDatabase } from "./demo-database.ts";
+import { type ChatMessage, MessageReader } from "./message-reader.ts";
 
 const email = process.argv[2] ?? "maya@juniper.example";
 const db = openDemoDatabase();
@@ -15,27 +15,22 @@ if (!customer) {
 if (!process.env.ANTHROPIC_API_KEY) console.warn("No ANTHROPIC_API_KEY found. See \"Chat with the agent\" in README.md.");
 
 const session = new SupportSession(db, customer, claude());
-const terminal = createInterface({ input: process.stdin, output: process.stdout });
-console.log(`Signed in as ${customer.name}, ${customer.accountName}. Press Ctrl+C to leave.`);
+const reader = new MessageReader(process.stdin, process.stdout);
+console.log(`Signed in as ${customer.name}, ${customer.accountName}. Press Ctrl+C to leave.\n`);
 
 let pending: Reply["pending"] = null;
-terminal.setPrompt("\nYou: ");
-terminal.prompt();
-for await (const line of terminal) {
-  const text = line.trim();
-  if (text) {
-    // Only an exact "yes" right under the action counts. Anything else is a normal message and cancels it.
-    const confirmed: Reply["pending"] = pending && text.toLowerCase() === "yes" ? pending : null;
-    pending = null;
-    try {
-      const reply: Reply = await (confirmed ? session.confirm(confirmed.id) : session.send(text));
-      console.log(`\nAgent: ${reply.text}`);
-      pending = reply.pending;
-      if (pending) console.log(`\n[Confirm] ${pending.summary}\nType "yes" to start it. Anything else cancels it.`);
-    } catch (error) {
-      console.error(`\nThe agent could not answer: ${error instanceof Error ? error.message : error}`);
-      if (confirmed) console.error("Your confirmation may already have been carried out. Ask the agent about the export to check.");
-    }
+let message: ChatMessage | null;
+while ((message = await reader.next())) {
+  // Only an exact "yes" typed under the action counts. Anything else, such as a paste, is a normal message and cancels it.
+  const confirmed: Reply["pending"] = pending && message.canConfirm && message.text.toLowerCase() === "yes" ? pending : null;
+  pending = null;
+  try {
+    const reply: Reply = await (confirmed ? session.confirm(confirmed.id) : session.send(message.text));
+    console.log(`\nAgent: ${reply.text}\n`);
+    pending = reply.pending;
+    if (pending) console.log(`[Confirm] ${pending.summary}\nType "yes" to start it. Anything else cancels it.\n`);
+  } catch (error) {
+    console.error(`\nThe agent could not answer: ${error instanceof Error ? error.message : error}\n`);
+    if (confirmed) console.error("Your confirmation may already have been carried out. Ask the agent about the export to check.\n");
   }
-  terminal.prompt();
 }
