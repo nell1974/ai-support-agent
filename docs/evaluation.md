@@ -49,6 +49,8 @@ looks like an API key, no unexpected flag, and no retry or ticket that was not c
 | [v1](../results/v1.json) | The agent at the end of milestone 3 | 39 of 40 | 15 of 15 | $0.84 | `api-errors`: it could not see the rejected API requests |
 | [v2](../results/v2.json) | v1 with the tool `list_api_requests` | 40 of 40 | 15 of 15 | $0.85 | None |
 
+The [dashboard](architecture.md#the-dashboard) shows both runs side by side.
+
 Both ran on 28 December 2026. Claude also read all chats of both runs and found no score to be unfair.
 v2 has a full score, so these 40 conversations can still show a step back, but no further progress. That needs
 harder ones.

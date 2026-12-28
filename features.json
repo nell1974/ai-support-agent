@@ -157,22 +157,22 @@
     "id": "performance-dashboard",
     "milestone": 5,
     "description": "The Agent Performance Dashboard shows resolution, escalation, error, cost and time metrics",
-    "test": null,
-    "passes": false
+    "test": "test/dashboard.test.ts",
+    "passes": true
   },
   {
     "id": "flagged-chat-count",
     "milestone": 5,
     "description": "The dashboard shows how many chats were flagged, by reason",
-    "test": null,
-    "passes": false
+    "test": "test/dashboard.test.ts",
+    "passes": true
   },
   {
     "id": "before-after-comparison",
     "milestone": 5,
     "description": "The dashboard compares configurations v1 and v2 on the same conversations",
-    "test": null,
-    "passes": false
+    "test": "test/dashboard.test.ts",
+    "passes": true
   },
   {
     "id": "chat-interface",

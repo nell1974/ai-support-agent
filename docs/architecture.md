@@ -15,7 +15,7 @@ flowchart LR
   schema["Tables<br/>src/db/schema.sql"] --> db
 ```
 
-There is no dashboard yet. The agent runs in the terminal and on a local chat page:
+The agent runs in the terminal and on a local chat page:
 
 ```mermaid
 flowchart LR
@@ -56,12 +56,12 @@ flowchart LR
 | `src/support/desk.ts` | The support team's side: tickets and flagged chats, each with the whole chat |
 | `src/help/articles.ts` | Loads the help articles in `articles/` and adds a missing source to an answer |
 | `src/agent/actions.ts` | Holds the retry rules and carries out a confirmed retry |
-| `src/web/server.ts` | Serves the chat page and its JSON API, and keeps the open chats in memory |
+| `src/web/server.ts` | Serves the chat page, the dashboard and their JSON API, and keeps the open chats in memory |
 | `src/agent/checks.ts` | Turns each tool call into a plain line for the side panel and the ticket |
-| `src/web/page/` | The page itself: plain HTML, CSS and JavaScript, no build step |
+| `src/web/page/` | The chat page and the dashboard: plain HTML, CSS and JavaScript, no build step |
 | `scripts/message-reader.ts` | Reads the terminal: a paste is one message, and only a line typed under an action can confirm it |
 | `scripts/` | Command line entry points for seeding, starting and chatting |
-| `src/evaluation/` | The 40 scored conversations, the scoring and the report, see [Evaluation](evaluation.md) |
+| `src/evaluation/` | The 40 scored conversations, the scoring, the report and the dashboard's numbers, see [Evaluation](evaluation.md) |
 | `src/features.ts` | Checks that `features.json` claims nothing without a test |
 | `results/` | Saved runs of the scored conversations, v1 and v2 |
 | `test/` | API tests over real HTTP, scenario data tests, feature list tests |
@@ -106,6 +106,18 @@ the next message.
 A chat belongs to one customer from start to end, so switching customers starts a new chat.
 Restarting the server forgets all chats, and only the newest 100 are kept.
 
+## The dashboard
+
+`npm run web` also serves `/dashboard`. It gets everything from `GET /api/dashboard`, which never calls the model.
+
+- **Test results** come from the files in `results/` that `src/evaluation/dashboard.ts` names. They are read when the
+  server starts. `summarize` in `src/evaluation/report.ts` calculates them for the page and for `npm run evaluate`,
+  so the two cannot disagree. To show another run, save it in `results/` and add it there.
+- Runs that did not ask the same questions are refused, because comparing them would mislead.
+- A conversation whose result changed is shown with both answers. The text of a held-out one is not.
+- **Chats on this computer** are counted in the database, apart from the test results. Only numbers leave it, no
+  names and no text. `npm run seed` sets them back to zero.
+
 ## Handing over to a person
 
 1. The model prepares a ticket with a subject for the customer and a note for the support team.
@@ -133,7 +145,7 @@ only asks a person to look. It never blocks the customer, and the agent does not
   for that, and the tool answers as if the job did not exist.
 - A chat has at most one flag per reason. Attempts to reach other data come first in the list.
 - Code refuses to flag a chat as abuse after an urgent handover.
-- `npm run support` lists the flags, and names a company with 3 or more flagged chats.
+- `npm run support` lists the flags, and names a company with 3 or more flagged chats. The dashboard counts them by reason.
 
 ## Languages
 
@@ -215,8 +227,7 @@ The planned parts, by milestone in `features.json`:
 
 ```mermaid
 flowchart LR
-  m5["5: Performance<br/>dashboard"]
-  m5 --> m6["6: Public demo<br/>and its limits"]
+  m6["6: Public demo<br/>and its limits"]
 ```
 
 Their design is not decided here. Add it to this note when the code exists.
