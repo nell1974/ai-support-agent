@@ -3,7 +3,7 @@ import type { DatabaseSync } from "node:sqlite";
 type Row = Record<string, string | number | null>;
 
 /** Children come before parents, so rows can be deleted without breaking references. */
-export const TABLES = ["service_status", "logs", "api_requests", "sso_configs", "sync_jobs", "export_jobs", "users", "accounts"];
+export const TABLES = ["tickets", "chat_messages", "chats", "service_status", "logs", "api_requests", "sso_configs", "sync_jobs", "export_jobs", "users", "accounts"];
 
 function insert(db: DatabaseSync, table: string, rows: Row[]): void {
   for (const row of rows) {

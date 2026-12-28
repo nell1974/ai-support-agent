@@ -3,10 +3,10 @@ import { readFileSync } from "node:fs";
 import { type IncomingMessage, type Server, type ServerResponse, createServer } from "node:http";
 import { resolve } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
+import { type Check, describeCheck } from "../agent/checks.ts";
 import { signIn } from "../agent/customer.ts";
 import { LimitReached } from "../agent/limits.ts";
 import { type CallModel, ChatConflict, type Reply, SupportSession } from "../agent/session.ts";
-import { type Check, describeCheck } from "./checks.ts";
 
 /** Far above the longest allowed message. It only stops a huge request from filling the memory. */
 const MAX_BODY_BYTES = 64 * 1024;
@@ -107,7 +107,7 @@ async function answer(chat: Chat, ask: () => Promise<Reply>, confirming: boolean
     // Details stay in the terminal, so internals never reach the browser.
     console.error("The agent could not answer:", error instanceof Error ? error.message : error);
     const message = confirming
-      ? "The agent could not answer. Your confirmation may already have been carried out. Ask about the export to check."
+      ? "The agent could not answer. Your confirmation may already have been carried out. Ask the agent to check."
       : "The agent could not answer. Please send the message again.";
     return { status: 502, body: { error: message, checks: checks() } };
   }

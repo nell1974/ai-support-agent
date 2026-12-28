@@ -16,6 +16,9 @@ erDiagram
   accounts ||--o{ api_requests : sent
   accounts ||--o{ logs : has
   export_jobs |o--o{ export_jobs : "retried as"
+  users ||--o{ chats : starts
+  chats ||--o{ chat_messages : contains
+  chats ||--o{ tickets : "handed over as"
 
   accounts {
     TEXT id PK
@@ -78,6 +81,32 @@ erDiagram
     TEXT ref_id
     TEXT created_at
   }
+  chats {
+    TEXT id PK
+    TEXT account_id FK
+    TEXT user_id FK
+    TEXT started_at
+  }
+  chat_messages {
+    INTEGER id PK
+    TEXT chat_id FK
+    TEXT role
+    TEXT text
+    TEXT created_at
+  }
+  tickets {
+    INTEGER id PK
+    TEXT account_id FK
+    TEXT user_id FK
+    TEXT chat_id FK
+    TEXT status
+    TEXT priority
+    TEXT subject
+    TEXT note
+    TEXT checks
+    TEXT created_at
+    TEXT updated_at
+  }
   service_status {
     TEXT service PK
     TEXT status
@@ -104,6 +133,9 @@ keeps it, because it counts real money.
 | `sync_jobs.status` | pending, running, completed, failed |
 | `logs.level` | info, warn, error |
 | `service_status.status` | operational, degraded, outage |
+| `chat_messages.role` | customer, agent, action |
+| `tickets.status` | open, in_progress, solved |
+| `tickets.priority` | normal, urgent |
 | `ai_usage.pool` | customers, visitors |
 | `service` in `logs` and `service_status` | exports, sync, auth, api, dashboard |
 
@@ -117,7 +149,10 @@ keeps it, because it counts real money.
 - An error log must have an `error_code`. Other levels may have one.
 - Times are stored as ISO 8601 text in UTC, so sorting the text sorts by time.
 - Demo times are relative to the moment of seeding. Seed again to make them fresh.
-- `users` is not available through the [API](api.md).
+- Ticket number `PW-1001` is the ticket with `id` 1.
+- `tickets.note` and `tickets.checks` are for the support team. Never show them to a customer.
+- An `action` message records what the customer confirmed or cancelled with the button.
+- `users`, chats and tickets are not available through the [API](api.md).
 
 ## Changing the schema
 

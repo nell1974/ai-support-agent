@@ -27,6 +27,10 @@ flowchart LR
   session --> tools["Tools for this customer<br/>src/agent/tools.ts"]
   tools -->|"read"| router["Router<br/>src/api/router.ts"]
   session -->|"only after a confirmation"| actions["Export retry<br/>src/agent/actions.ts"]
+  session -->|"after a confirmation, or at once in a crisis"| tickets["Tickets<br/>src/agent/tickets.ts"]
+  tickets --> db
+  person["Support team<br/>npm run support"] --> desk["Ticket queue<br/>src/support/desk.ts"]
+  desk --> db
   router --> db[("SQLite")]
   actions --> db
 ```
@@ -45,10 +49,13 @@ flowchart LR
 | `src/agent/prompt.ts` | Tells the model how to investigate and what it may not do |
 | `src/agent/model.ts` | Connects to the Claude API |
 | `src/agent/tools.ts` | Describes the agent's tools and runs them for that customer |
+| `src/agent/tickets.ts` | Prepares and opens tickets, and shows customers their own |
+| `src/agent/transcript.ts` | Saves the chat |
+| `src/support/desk.ts` | The support team's side: the queue, one ticket with its chat, and its status |
 | `src/help/articles.ts` | Loads the help articles in `articles/` and adds a missing source to an answer |
 | `src/agent/actions.ts` | Holds the retry rules and carries out a confirmed retry |
 | `src/web/server.ts` | Serves the chat page and its JSON API, and keeps the open chats in memory |
-| `src/web/checks.ts` | Turns each tool call into a plain line for the side panel |
+| `src/agent/checks.ts` | Turns each tool call into a plain line for the side panel and the ticket |
 | `src/web/page/` | The page itself: plain HTML, CSS and JavaScript, no build step |
 | `scripts/message-reader.ts` | Reads the terminal: a paste is one message, and only a line typed under an action can confirm it |
 | `scripts/` | Command line entry points for seeding, starting and chatting |
@@ -72,9 +79,9 @@ flowchart LR
 3. The model gets the conversation and the tool list. It answers or asks for tools.
 4. Code runs the tools for the signed-in customer and returns the results. Steps 3 and 4
    repeat, up to 8 model calls and only while the message has money left.
-5. If the model proposed a retry, the customer sees a summary written by code, not by the
+5. If the model proposed a retry or a ticket, the customer sees a summary written by code, not by the
    model. Nothing has changed yet.
-6. If the customer confirms, code checks the rules again, starts the retry and tells the
+6. If the customer confirms, code checks the rules again, carries it out and tells the
    model what happened. This works even when the AI allowance is used up.
 7. The real cost replaces the amount that was set aside.
 
@@ -93,6 +100,23 @@ A retry that was already carried out stays, and the model is told about it next 
 
 A chat belongs to one customer from start to end, so switching customers starts a new chat.
 Restarting the server forgets all chats, and only the newest 100 are kept.
+
+## Handing over to a person
+
+1. The model prepares a ticket with a subject for the customer and a note for the support team.
+2. The customer confirms it. Code opens the ticket and makes sure the answer shows its number.
+3. The support team sees the note, the whole chat and a list of what was checked. Code writes
+   that list, so it shows what really ran.
+4. The customer can ask about the ticket in any later chat. They see its number, status and
+   subject, never the note.
+
+- `npm run support` plays the support team. No real person is notified in this demo.
+- A customer can have 3 unsolved tickets, so nobody can flood the team.
+- **Crisis:** if a customer may be in danger, the chat becomes an urgent ticket at once, without
+  a confirmation. This is the only change that happens without one, and there is at most one
+  per chat.
+- A chat is saved from its first message that passes the limits. `npm run seed` deletes chats
+  and tickets.
 
 ## Answers from help articles
 
@@ -136,7 +160,7 @@ calculated $396.09. The code is in `src/simulation.ts`.
 - **SQL:** table and column names come from a fixed list in the router. Values are
   always passed as parameters.
 - **Read-only API:** the API has no way to change data. Only `src/agent/actions.ts` can,
-  and its single action adds a retry of an export.
+  which adds a retry of an export, and `src/agent/tickets.ts`, which opens tickets.
 - **Agent tools:** no tool accepts an account. The code adds the account of the
   signed-in customer to every query.
 - **Confirmation:** the model has no tool that confirms. Only the app can, with the ID of
@@ -160,7 +184,7 @@ The planned parts, by milestone in `features.json`:
 
 ```mermaid
 flowchart LR
-  m3["3: Escalation,<br/>flags, languages"]
+  m3["3: Flags,<br/>languages"]
   m3 --> m4["4: Evaluation on<br/>test conversations"]
   m4 --> m5["5: Performance<br/>dashboard"]
   m5 --> m6["6: Public demo<br/>and its limits"]

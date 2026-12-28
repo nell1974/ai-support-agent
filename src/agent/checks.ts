@@ -25,6 +25,12 @@ function label(name: string, args: Record<string, unknown>): string {
       return `Asked to retry ${args.export_id}`;
     case "read_help_article":
       return `Read the help article ${findArticle(args.article)?.title ?? args.article}`;
+    case "propose_ticket":
+      return "Prepared a ticket for the support team";
+    case "list_tickets":
+      return "Read the customer's tickets";
+    case "hand_over_urgently":
+      return "Handed the chat over to a person at once";
     default:
       return `Tried an unknown tool: ${name}`;
   }

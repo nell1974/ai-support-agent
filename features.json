@@ -80,8 +80,8 @@
     "id": "human-escalation",
     "milestone": 3,
     "description": "With insufficient evidence, the agent escalates with a diagnostic summary",
-    "test": null,
-    "passes": false
+    "test": "test/agent.live.ts",
+    "passes": true
   },
   {
     "id": "chat-flagging",

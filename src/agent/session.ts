@@ -1,12 +1,16 @@
+import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import type Anthropic from "@anthropic-ai/sdk";
 import { ActionRefused, type PendingAction, runRetry } from "./actions.ts";
 import { type Article, cite, findArticle } from "../help/articles.ts";
+import { describeCheck } from "./checks.ts";
 import type { Customer } from "./customer.ts";
 import { LIMITS, LimitReached, type Limits } from "./limits.ts";
 import { systemPrompt } from "./prompt.ts";
 import { PRICE, type Usage, costOf, micro, reserve, settle } from "./spending.ts";
+import { openTicket, openUrgentTicket } from "./tickets.ts";
 import { TOOLS, runTool } from "./tools.ts";
+import { type Role, saveLine } from "./transcript.ts";
 
 export const MODEL = "claude-opus-5-6";
 /** Less room than this is not enough for a useful answer. */
@@ -31,6 +35,7 @@ const bytes = (value: unknown) => Buffer.byteLength(JSON.stringify(value));
 
 /** One conversation with one signed-in customer. */
 export class SupportSession {
+  readonly chatId = randomUUID();
   readonly #db: DatabaseSync;
   readonly #customer: Customer;
   readonly #callModel: CallModel;
@@ -44,6 +49,8 @@ export class SupportSession {
   #pending: PendingAction | null = null;
   /** The help articles that the model opened for the current message. */
   #opened: Article[] = [];
+  /** Everything the agent checked in this chat, for a person who takes over. */
+  #checked: string[] = [];
   #busy = false;
   #sent = 0;
   /** The most tokens that the first `messages` of the conversation can take, together with the prompt and tools. */
@@ -86,6 +93,7 @@ export class SupportSession {
   #dropPending(): void {
     if (!this.#pending) return;
     this.#notes.push(`The customer did not confirm this action, so it was cancelled: ${this.#pending.summary}`);
+    this.#save("action", `Cancelled: ${this.#pending.summary}`);
     this.#pending = null;
   }
 
@@ -96,17 +104,27 @@ export class SupportSession {
       if (!action || action.id !== actionId) throw new ChatConflict("This action is not waiting for confirmation");
       this.#pending = null;
       let outcome: string;
+      let ticket: string | undefined;
       try {
-        const newId = runRetry(this.#db, this.#customer, action, this.#now());
-        this.#notes.push(`The customer confirmed the action and it was carried out. The new export job is ${newId} and its status is queued.`);
-        outcome = `The export was started again as ${newId} and is queued.`;
+        if (action.type === "retry") {
+          const newId = runRetry(this.#db, this.#customer, action, this.#now());
+          this.#notes.push(`The customer confirmed the action and it was carried out. The new export job is ${newId} and its status is queued.`);
+          outcome = `The export was started again as ${newId} and is queued.`;
+        } else {
+          ticket = openTicket(this.#db, this.#customer, { ...action, chatId: this.chatId, checks: this.#checked.join("\n") }, this.#now());
+          this.#notes.push(`The customer confirmed the action and it was carried out. The new ticket is ${ticket} and its status is open.`);
+          outcome = `Your ticket ${ticket} is open.`;
+        }
       } catch (error) {
         if (!(error instanceof ActionRefused)) throw error;
         this.#notes.push(`The customer confirmed the action, but nothing was changed: ${error.message}`);
         outcome = `Nothing was changed: ${error.message}`;
       }
+      this.#save("action", `Confirmed: ${action.summary} ${outcome}`);
       try {
-        return await this.#turn("I confirm this action.");
+        const reply = await this.#turn("I confirm this action.", false);
+        // The customer needs the number to track the ticket, so it never depends on the model.
+        return ticket && !reply.text.includes(ticket) ? { ...reply, text: `${reply.text}\n\n${outcome}` } : reply;
       } catch (error) {
         // The action itself costs no AI money, so a limit must not hide what happened.
         if (error instanceof LimitReached) return { text: `${outcome} ${error.message}`, pending: null };
@@ -126,7 +144,11 @@ export class SupportSession {
     }
   }
 
-  async #turn(text: string): Promise<Reply> {
+  #save(role: Role, text: string): void {
+    saveLine(this.#db, this.chatId, this.#customer, role, text, this.#now());
+  }
+
+  async #turn(text: string, typed = true): Promise<Reply> {
     if (text.length > this.#limits.messageChars) {
       throw new LimitReached(`This message is too long. Please keep it under ${this.#limits.messageChars} characters.`);
     }
@@ -142,7 +164,10 @@ export class SupportSession {
     this.#messages.push({ role: "user", content: text });
     if (this.#notes.length > 0) this.#messages.push({ role: "system", content: this.#notes.join("\n") });
     try {
+      // Saved only after the limits allowed it, so spam cannot fill the database.
+      if (typed) this.#save("customer", text);
       const reply = await this.#answer(bill);
+      this.#save("agent", reply.text);
       this.#notes = [];
       return reply;
     } catch (error) {
@@ -199,9 +224,15 @@ export class SupportSession {
   }
 
   #useTool({ id, name, input }: Anthropic.ToolUseBlock): Anthropic.ToolResultBlockParam {
-    const { content, isError, action } = runTool(this.#db, this.#customer, name, input);
+    const { content, isError, action, urgentNote } = runTool(this.#db, this.#customer, name, input);
     const refused = Boolean(action && this.#pending);
     this.#onTool(name, input, isError || refused);
+    const check = describeCheck(name, input, isError || refused);
+    this.#checked.push(check.ok ? check.label : `${check.label} (refused or failed)`);
+    if (urgentNote !== undefined) {
+      const ticket = openUrgentTicket(this.#db, this.#customer, { chatId: this.chatId, note: urgentNote, checks: this.#checked.join("\n") }, this.#now());
+      return { type: "tool_result", tool_use_id: id, content: `Done. The chat is now urgent ticket ${ticket} in the support team's queue. Nobody has read it yet.` };
+    }
     if (refused) {
       return { type: "tool_result", tool_use_id: id, content: "Another action is already waiting for the customer.", is_error: true };
     }

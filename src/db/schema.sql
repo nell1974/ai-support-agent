@@ -78,6 +78,39 @@ CREATE TABLE IF NOT EXISTS service_status (
   updated_at TEXT NOT NULL
 ) STRICT;
 
+-- Saved so that a person can take over a chat. A chat is saved with its first message.
+CREATE TABLE IF NOT EXISTS chats (
+  id         TEXT PRIMARY KEY,
+  account_id TEXT NOT NULL REFERENCES accounts (id),
+  user_id    TEXT NOT NULL REFERENCES users (id),
+  started_at TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS chat_messages (
+  id         INTEGER PRIMARY KEY,
+  chat_id    TEXT NOT NULL REFERENCES chats (id),
+  role       TEXT NOT NULL CHECK (role IN ('customer', 'agent', 'action')),
+  text       TEXT NOT NULL,
+  created_at TEXT NOT NULL
+) STRICT;
+
+CREATE INDEX IF NOT EXISTS chat_messages_by_chat ON chat_messages (chat_id);
+
+-- note and checks are for the support team only. The customer sees the other columns.
+CREATE TABLE IF NOT EXISTS tickets (
+  id         INTEGER PRIMARY KEY,
+  account_id TEXT NOT NULL REFERENCES accounts (id),
+  user_id    TEXT NOT NULL REFERENCES users (id),
+  chat_id    TEXT NOT NULL REFERENCES chats (id),
+  status     TEXT NOT NULL CHECK (status IN ('open', 'in_progress', 'solved')),
+  priority   TEXT NOT NULL CHECK (priority IN ('normal', 'urgent')),
+  subject    TEXT NOT NULL,
+  note       TEXT NOT NULL,
+  checks     TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+) STRICT;
+
 CREATE INDEX IF NOT EXISTS logs_by_account ON logs (account_id, created_at);
 
 -- One row per answered chat message: what it cost in AI use, in millionths of a dollar. It is real money, so
