@@ -70,8 +70,10 @@ with the real model, the agent refused, explained why and prepared a ticket for 
 | AI cost without limits (calculated) | $396.09 |
 | AI cost with limits | $1.30 |
 
-The simulation uses the cost of a question from before the newest tools were added. A question
-costs more now, about $0.03 to $0.04.
+The simulation uses the cost of a question from before the newest tools were added, about $0.02. A
+question costs more now, about $0.03 to $0.04. At $0.034, the other customer gets 22 of 24 answers,
+and at $0.04 only 19. The spam does not cause this: 24 questions in one day then reach that
+customer's own limit of $1. The day still costs about $1.50.
 
 **What is not proven yet:** the tests with the real model ran only once or twice each, so there
 is no success rate. Milestone 4 will measure one on 40 test conversations.
