@@ -1,4 +1,5 @@
 import { signIn } from "../src/agent/customer.ts";
+import { LimitReached } from "../src/agent/limits.ts";
 import { claude } from "../src/agent/model.ts";
 import { type Reply, SupportSession } from "../src/agent/session.ts";
 import { openDemoDatabase } from "./demo-database.ts";
@@ -30,6 +31,10 @@ while ((message = await reader.next())) {
     pending = reply.pending;
     if (pending) console.log(`[Confirm] ${pending.summary}\nType "yes" to start it. Anything else cancels it.\n`);
   } catch (error) {
+    if (error instanceof LimitReached) {
+      console.log(`\n[Limit] ${error.message}\n`);
+      continue;
+    }
     console.error(`\nThe agent could not answer: ${error instanceof Error ? error.message : error}\n`);
     if (confirmed) console.error("Your confirmation may already have been carried out. Ask the agent about the export to check.\n");
   }

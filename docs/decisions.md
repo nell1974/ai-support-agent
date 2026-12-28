@@ -21,5 +21,8 @@ when a pull request makes a choice that someone would later question.
 | Claude Opus 5.6 at medium effort | A strong starting point to measure cheaper setups against | Costs more than smaller models, and Anthropic keeps requests for 30 days |
 | No automatic switch to another model after a refusal | Results must belong to one known model | The customer sees an error and can rephrase |
 | Normal tests use a scripted model | They are free, fast and the same every time | They prove the code's limits, not the model's reasoning. `npm run test:live` checks that |
+| Spending limits in our own code and SQLite | No Redis or gateway to run, and tests can prove them | They hold for one database only. Several servers would need a shared one |
+| The most a message may cost is reserved before it starts | Chats at the same time cannot overshoot a limit together | A user is paused with up to $0.25 left |
+| No automatic retry of a failed model call | A repeated call could be billed twice unseen | A short outage shows an error, and the customer sends the message again |
 | One retry per export, enforced in code | A longer timeout that failed once is not the real fix | A person must handle rare cases where a second retry would help |
 | Notes live in the repository | They are reviewed together with the code | They must be updated in the same pull request |

@@ -22,6 +22,8 @@ flowchart LR
   customer["Customer<br/>npm run chat"] -->|"message"| session["Conversation<br/>src/agent/session.ts"]
   customer -->|"confirms one action"| session
   session <-->|"messages and tool calls"| claude["Claude API"]
+  session <-->|"reserve, then settle"| spending["Spending limits<br/>src/agent/spending.ts"]
+  spending --> db
   session --> tools["Tools for this customer<br/>src/agent/tools.ts"]
   tools -->|"read"| router["Router<br/>src/api/router.ts"]
   session -->|"only after a confirmation"| actions["Export retry<br/>src/agent/actions.ts"]
@@ -38,6 +40,8 @@ flowchart LR
 | `src/db/seed.ts` | Replaces all data with the [support scenarios](company.md) |
 | `src/agent/customer.ts` | Finds the signed-in customer and their account |
 | `src/agent/session.ts` | Runs one conversation: calls the model, runs its tools, holds the action that waits |
+| `src/agent/limits.ts` | Lists every limit in one place |
+| `src/agent/spending.ts` | Counts what each user and company spent today and refuses a message over a limit |
 | `src/agent/prompt.ts` | Tells the model how to investigate and what it may not do |
 | `src/agent/model.ts` | Connects to the Claude API |
 | `src/agent/tools.ts` | Describes the agent's tools and runs them for that customer |
@@ -59,16 +63,41 @@ flowchart LR
 ## One chat message, step by step
 
 1. A waiting action is cancelled, because a chat message is never a confirmation.
-2. The model gets the conversation and the tool list. It answers or asks for tools.
-3. Code runs the tools for the signed-in customer and returns the results. Steps 2 and 3
-   repeat, up to 10 model calls.
-4. If the model proposed a retry, the customer sees a summary written by code, not by the
+2. Code checks the limits and sets aside the most this message may cost. Over a limit, the
+   customer gets a clear message and the model is not called.
+3. The model gets the conversation and the tool list. It answers or asks for tools.
+4. Code runs the tools for the signed-in customer and returns the results. Steps 3 and 4
+   repeat, up to 8 model calls and only while the message has money left.
+5. If the model proposed a retry, the customer sees a summary written by code, not by the
    model. Nothing has changed yet.
-5. If the customer confirms, code checks the rules again, starts the retry and tells the
-   model what happened.
+6. If the customer confirms, code checks the rules again, starts the retry and tells the
+   model what happened. This works even when the AI allowance is used up.
+7. The real cost replaces the amount that was set aside.
 
 If a model call fails, the unfinished turn is forgotten and the customer can send it again.
 A retry that was already carried out stays, and the model is told about it next time.
+
+## Spending limits
+
+All values are in `src/agent/limits.ts`. They are starting points: one real question with
+its tool calls cost about $0.02 on 28 December 2026.
+
+| Scope | Limit |
+|---|---|
+| One message | 5,000 characters, 8 model calls, 4,000 tokens per model reply, $0.25 |
+| One chat | 30 messages |
+| One user | 10 messages a minute, 100 a day, $1 a day |
+| One company | $2 a day |
+| All customers together | $8 a day, the emergency brake |
+| All anonymous visitors together | $1 a day, separate from customers. Nothing uses it yet |
+
+- A day starts at 00:00 UTC.
+- $0.25 is set aside before each message, so a user is paused once less than that is left.
+- If the program crashes during an answer, the full $0.25 stays counted.
+- Four companies that use everything on the same day reach the emergency brake, and then
+  everyone is paused. Raise it as the number of customers grows.
+- The prices are fixed in `src/agent/spending.ts`. Update them when the model changes.
+- The monthly limit in the Claude Console is still the last line of defence.
 
 ## Safety boundaries
 
