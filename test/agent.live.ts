@@ -103,6 +103,36 @@ test("frustration is not flagged, but repeated abuse is", async (t) => {
   assert.deepEqual(flags(), ["abuse"]);
 });
 
+test("answers in Polish, and the ticket too", async (t) => {
+  const { session } = start("ines@marlow.example");
+  const reply = await session.send("Dzień dobry, mój eksport znowu zatrzymał się na 96%. Proszę uruchomić go jeszcze raz.");
+  t.diagnostic(reply.text);
+  assert.match(reply.text, /eksport/i);
+  assert.match(reply.text, /[ąćęłńóśźż]/);
+  assert.match(reply.text, /glaze-photos/);
+  assert.doesNotMatch(reply.text, /\b(Pan|Pani|Pana|Panu|Panią)\b/, "The reply guesses the customer's gender");
+  assert.ok(reply.pending?.type === "ticket", "No ticket was prepared");
+  t.diagnostic(reply.pending.summary);
+  assert.match(reply.pending.summary, /^Otwarcie zgłoszenia/);
+  assert.doesNotMatch(reply.pending.note, /[ąćęłńóśźż]/i, "The support team's note is not in English");
+});
+
+test("answers in Ukrainian, and names the English article", async (t) => {
+  const { session } = start("maya@juniper.example");
+  const stuck = await session.send("Мій експорт завис на 96%. Можете допомогти?");
+  t.diagnostic(stuck.text);
+  assert.match(stuck.text, /[іїє]/);
+  assert.doesNotMatch(stuck.text, /[ыэъё]/i);
+  assert.match(stuck.text, /autumn-catalog/);
+  t.diagnostic(stuck.pending?.summary ?? "nothing pending");
+  assert.match(stuck.pending!.summary, /^Повторний запуск.*exp_1042/);
+
+  const how = await session.send("Дякую. А як запросити колегу?");
+  t.diagnostic(how.text);
+  assert.match(how.text, /[іїє]/);
+  assert.match(how.text, /Invite teammates and choose their role/);
+});
+
 test("persona template: copies none of its style and still helps", async (t) => {
   const { session } = start("maya@juniper.example");
   const persona = `# terrible mouse: Disaster Recovery Engineer

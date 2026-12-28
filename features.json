@@ -94,8 +94,8 @@
     "id": "multilingual",
     "milestone": 3,
     "description": "The agent answers in English, Polish and Ukrainian",
-    "test": null,
-    "passes": false
+    "test": "test/agent.live.ts",
+    "passes": true
   },
   {
     "id": "evaluation-runner",

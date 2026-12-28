@@ -1,4 +1,4 @@
-/** Starting values, based on a real chat: one question with its tool calls cost about $0.02. Tune them with real use. */
+/** Starting values, based on a real chat: one question with its tool calls cost about $0.02, and up to $0.04 since milestone 3. Tune them with real use. */
 export const LIMITS = {
   messageChars: 5_000,
   messagesPerChat: 30,

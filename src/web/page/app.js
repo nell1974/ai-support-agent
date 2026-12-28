@@ -5,6 +5,12 @@ let chatId = null;
 /** The Confirm / Cancel box that is waiting, if any. */
 let waiting = null;
 
+const LABELS = {
+  en: { confirm: "Confirm", cancel: "Cancel", confirmed: "Confirmed", cancelled: "Cancelled. Nothing was changed.", replaced: "Cancelled, because you wrote a message instead." },
+  pl: { confirm: "Potwierdź", cancel: "Anuluj", confirmed: "Potwierdzono", cancelled: "Anulowano. Nic nie zostało zmienione.", replaced: "Anulowano, bo zamiast tego wysłano wiadomość." },
+  uk: { confirm: "Підтвердити", cancel: "Скасувати", confirmed: "Підтверджено", cancelled: "Скасовано. Нічого не змінено.", replaced: "Скасовано, бо замість цього надіслано повідомлення." },
+};
+
 /** textContent keeps any HTML in a message as plain text, so it can never run. */
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -43,29 +49,31 @@ function setBusy(busy) {
   if (!busy) $("text").focus();
 }
 
+/** Replaces the buttons with one of the LABELS above. */
 function closeAction(result) {
-  waiting?.querySelector(".buttons").replaceWith(element("strong", "", result));
+  waiting?.box.querySelector(".buttons").replaceWith(element("strong", "", waiting.labels[result]));
   waiting = null;
 }
 
-function showAction({ id, summary }) {
+function showAction({ id, summary, language }) {
+  const labels = LABELS[language];
   const box = show("action", "");
   const buttons = element("div", "buttons", "");
-  const confirm = element("button", "confirm", "Confirm");
-  const cancel = element("button", "", "Cancel");
+  const confirm = element("button", "confirm", labels.confirm);
+  const cancel = element("button", "", labels.cancel);
   buttons.append(confirm, cancel);
   box.append(element("p", "", summary), buttons);
   box.scrollIntoView({ block: "end" });
-  waiting = box;
+  waiting = { box, labels };
 
   confirm.onclick = () => {
-    closeAction("Confirmed");
+    closeAction("confirmed");
     ask("confirm", { actionId: id });
   };
   cancel.onclick = async () => {
     setBusy(true);
     const { ok, data } = await api(`/api/chats/${chatId}/cancel`, { actionId: id });
-    if (ok) closeAction("Cancelled. Nothing was changed.");
+    if (ok) closeAction("cancelled");
     else show("message error", data.error);
     setBusy(false);
   };
@@ -110,7 +118,7 @@ $("form").onsubmit = (event) => {
   const text = $("text").value.trim();
   if (!text || !chatId || $("send").disabled) return;
   $("text").value = "";
-  closeAction("Cancelled, because you wrote a message instead.");
+  closeAction("replaced");
   show("message customer", text);
   ask("messages", { text });
 };

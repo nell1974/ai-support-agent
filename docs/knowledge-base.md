@@ -39,6 +39,7 @@ job and time.
 | Entity ID | The name that identifies Parcelwren to the identity provider. Both sides must match |
 | ACS URL | The address where the identity provider sends the sign-in result |
 | Scenario | One prepared support problem with a known right outcome |
+| Flag | A mark that asks a person to review a chat. It blocks nobody |
 | Escalate, hand over | Give the case to a human as a ticket with a summary |
 | Ticket | A case for the support team. The customer tracks it by its number, such as `PW-1001` |
 

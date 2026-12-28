@@ -8,7 +8,8 @@ presses Confirm.
 
 **Status:** work in progress. The agent handles stuck exports from start to finish and
 answers how-to questions from help articles, naming the article. When it cannot solve a
-problem, it hands over to a human with a ticket. A measured success rate is planned.
+problem, it hands over to a human with a ticket. It speaks English, Polish and Ukrainian. A
+measured success rate is planned.
 [features.json](features.json) lists every feature and whether a test proves it.
 
 ## Why it is built this way
@@ -44,15 +45,15 @@ The [architecture note](docs/architecture.md) has the details, and
 ## When the right answer is no
 
 Ines asks for another retry, but her last one already failed on the same file. In this chat
-with the real model, the agent refused and explained why. The chat is from before handover was
-built. Today the agent also offers a ticket.
+with the real model, the agent refused, explained why and prepared a ticket for a person.
 
 > **Ines:** My export is stuck at 96% again. Please retry it once more.
 >
-> **Agent:** I can't retry it again, because the retry with a longer time limit has already
-> failed on the same file. A person needs to investigate this now. [...]
+> **Agent:** I haven't retried it, because the retry with a longer time limit has already failed
+> on the same file, **glaze-photos.zip**. [...] I've prepared a ticket so a person in the support
+> team can look into it.
 
-![The agent refuses a second retry and lists both failed attempts](docs/images/chat-refused-retry.jpg)
+![The agent refuses a second retry, lists both failed attempts and offers a ticket](docs/images/chat-handover.jpg)
 
 ## What testing showed
 
@@ -69,8 +70,11 @@ built. Today the agent also offers a ticket.
 | AI cost without limits (calculated) | $396.09 |
 | AI cost with limits | $1.30 |
 
-**What is not proven yet:** the tests with the real model were single runs, so there is no
-success rate. Milestone 4 will measure one on 40 test conversations.
+The simulation uses the cost of a question from before the newest tools were added. A question
+costs more now, about $0.03 to $0.04.
+
+**What is not proven yet:** the tests with the real model ran only once or twice each, so there
+is no success rate. Milestone 4 will measure one on 40 test conversations.
 
 ## Run the checks
 

@@ -100,7 +100,7 @@ async function answer(chat: Chat, ask: () => Promise<Reply>, confirming: boolean
   const checks = () => chat.checks.slice(from);
   try {
     const { text, pending } = await ask();
-    return { status: 200, body: { text, pending: pending && { id: pending.id, summary: pending.summary }, checks: checks() } };
+    return { status: 200, body: { text, pending: pending && { id: pending.id, summary: pending.summary, language: pending.language }, checks: checks() } };
   } catch (error) {
     if (error instanceof LimitReached) return { status: 429, body: { error: error.message, checks: checks() } };
     if (error instanceof ChatConflict) throw error;

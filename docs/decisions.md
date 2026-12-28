@@ -29,6 +29,7 @@ when a pull request makes a choice that someone would later question.
 | The support team is a terminal command | It proves the handover without building a second app | Nobody is notified. A real product would connect a ticket system |
 | A flag never blocks anyone | The agent can be wrong, and an angry customer often has a real problem | An abusive customer can carry on until a person or a limit stops them |
 | The side panel of the demo page shows a flag | People who watch the demo see what happens | A real page must hide it from the customer |
+| Code holds the translations of action texts | The customer must understand exactly what they confirm | A new language needs new sentences in code |
 | Chats are saved in full | A person can take over without asking everything again | Chats can hold personal data. A real product needs a deletion rule |
 | One retry per export, enforced in code | A longer timeout that failed once is not the real fix | A person must handle rare cases where a second retry would help |
 | The chat page is plain HTML and JavaScript | One small page needs no framework, build step or dependency | A larger interface would need more structure |

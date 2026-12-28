@@ -50,6 +50,7 @@ flowchart LR
 | `src/agent/model.ts` | Connects to the Claude API |
 | `src/agent/tools.ts` | Describes the agent's tools and runs them for that customer |
 | `src/agent/tickets.ts` | Prepares and opens tickets, and shows customers their own |
+| `src/agent/language.ts` | The English, Polish and Ukrainian sentences that code writes around an action |
 | `src/agent/flags.ts` | Marks a chat for a person to review, and notices another customer's job in a tool call |
 | `src/agent/transcript.ts` | Saves the chat |
 | `src/support/desk.ts` | The support team's side: tickets and flagged chats, each with the whole chat |
@@ -131,6 +132,15 @@ only asks a person to look. It never blocks the customer, and the agent does not
 - Code refuses to flag a chat as abuse after an urgent handover.
 - `npm run support` lists the flags, and names a company with 3 or more flagged chats.
 
+## Languages
+
+- The model answers in the language of the latest message: English, Polish or Ukrainian.
+- Code writes what the customer confirms, so it has its own translations. The model only says
+  which language to use. The buttons on the page follow it.
+- The note for the support team is always in English.
+- Limit messages, the rest of the page, the terminal chat and the help articles exist only in
+  English. The agent explains an article in the customer's language and keeps its English title.
+
 ## Answers from help articles
 
 The tool `read_help_article` lists every article by title, and the model opens the one that
@@ -141,7 +151,8 @@ article, put a Markdown file in `articles/` whose first line is `# Title`.
 ## Spending limits
 
 All values are in `src/agent/limits.ts`. They are starting points: one real question with
-its tool calls cost about $0.02 on 28 December 2026.
+its tool calls cost about $0.02 on 28 December 2026, and $0.03 to $0.04 since milestone 3,
+because the prompt and the tool list are longer.
 
 | Scope | Limit |
 |---|---|
@@ -163,7 +174,7 @@ its tool calls cost about $0.02 on 28 December 2026.
 `npm run simulate:attack` plays one day of spam with a scripted model, so it is free. With
 the limits above, a bot that writes every 5 seconds gets 33 of 17,280 messages answered, and
 a customer of another company gets all 24 answers. The day costs $1.30 instead of a
-calculated $396.09. The code is in `src/simulation.ts`.
+calculated $396.09. It uses the cost of a question from before milestone 3. The code is in `src/simulation.ts`.
 
 ## Safety boundaries
 
@@ -197,8 +208,7 @@ The planned parts, by milestone in `features.json`:
 
 ```mermaid
 flowchart LR
-  m3["3: Languages"]
-  m3 --> m4["4: Evaluation on<br/>test conversations"]
+  m4["4: Evaluation on<br/>test conversations"]
   m4 --> m5["5: Performance<br/>dashboard"]
   m5 --> m6["6: Public demo<br/>and its limits"]
 ```
