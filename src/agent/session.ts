@@ -130,7 +130,9 @@ export class SupportSession {
       } catch (error) {
         // The action itself costs no AI money, so a limit must not hide what happened.
         if (error instanceof LimitReached) return { text: `${outcome} ${error.message}`, pending: null };
-        throw error;
+        // Neither must a failed model call. The reason stays in the terminal.
+        console.error("The agent could not answer after a confirmation:", error instanceof Error ? error.message : error);
+        return { text: `${outcome} ${TEXTS[action.language].noReply}`, pending: null };
       }
     });
   }

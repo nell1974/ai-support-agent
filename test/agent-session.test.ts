@@ -120,16 +120,36 @@ test("no other account's data ever reaches the model", async () => {
   assert.doesNotMatch(JSON.stringify(toolResults) + requests[0]!.system, /acc_marlow|glaze-photos|harbor|Marlow/i);
 });
 
-test("after a failure the message can be sent again, and a finished action is not forgotten", async () => {
+test("if the model fails after a confirmation, the customer still sees the result and the model hears it later", async (t) => {
+  t.mock.method(console, "error", () => {});
   const { session, requests, steps } = start([use(RETRY), say("Please confirm."), new Error("offline")]);
   const { pending } = await session.send("Fix my export");
-  await assert.rejects(session.confirm(pending!.id), /offline/);
+  const reply = await session.confirm(pending!.id);
   assert.equal(retries().length, 1);
+  assert.ok(reply.text.startsWith(`The export was started again as ${retries()[0]!.id} and is queued.`), reply.text);
+  assert.doesNotMatch(reply.text, /offline/);
 
   steps.push(say("Yes, it is queued."));
   await session.send("Did it work?");
   assert.match(last(requests), /it was carried out/);
   assert.doesNotMatch(last(requests), /I confirm this action/);
+});
+
+test("after a failure the message can be sent again", async () => {
+  const { session, requests, steps } = start([new Error("offline")]);
+  await assert.rejects(session.send("Fix my export"), /offline/);
+  steps.push(say("Hello"));
+  assert.equal((await session.send("Fix my export")).text, "Hello");
+  assert.equal(requests.at(-1)!.messages.length, 1);
+});
+
+test("if a confirmed action is refused and the model fails, the customer learns that nothing changed", async (t) => {
+  t.mock.method(console, "error", () => {});
+  const { session } = start([use(RETRY), say("Please confirm."), new Error("offline")]);
+  const { pending } = await session.send("Fix my export");
+  db.exec("UPDATE export_jobs SET status = 'completed' WHERE id = 'exp_1042'");
+  assert.match((await session.confirm(pending!.id)).text, /^Nothing was changed: Export exp_1042 is completed/);
+  assert.equal(retries().length, 0);
 });
 
 test("an action proposed in a failed turn cannot be confirmed later", async () => {

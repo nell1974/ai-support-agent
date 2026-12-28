@@ -37,6 +37,16 @@ test("the ticket and its number are shown in the customer's language", async () 
   }
 });
 
+test("the ticket number is shown in the customer's language even if the model fails", async (t) => {
+  t.mock.method(console, "error", () => {});
+  for (const [language, text] of [["pl", /^Twoje zgłoszenie PW-1001 jest otwarte\. Nie udało się/], ["uk", /^Ваше звернення PW-1002 відкрито\. Зараз не вдалося/]] as const) {
+    // The script ends after the question, so the call after the confirmation fails.
+    const session = chat(use("propose_ticket", { subject: "X", note: "Y", language }), say("?"));
+    const { pending } = await session.send("...");
+    assert.match((await session.confirm(pending!.id)).text, text);
+  }
+});
+
 test("an unknown language falls back to English", async () => {
   const { pending } = await chat(use("propose_export_retry", { export_id: "exp_1042", language: "de" }), say("OK")).send("...");
   assert.match(pending!.summary, /^Start the products export/);

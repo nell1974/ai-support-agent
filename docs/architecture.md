@@ -88,7 +88,8 @@ flowchart LR
 7. The real cost replaces the amount that was set aside.
 
 If a model call fails, the unfinished turn is forgotten and the customer can send it again.
-A retry that was already carried out stays, and the model is told about it next time.
+A confirmed action stays done: code shows the customer its result, and the model hears about it with
+the next message.
 
 ## The chat page
 
