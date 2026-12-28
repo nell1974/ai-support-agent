@@ -70,6 +70,13 @@
     "passes": false
   },
   {
+    "id": "chat-flagging",
+    "milestone": 3,
+    "description": "A chat with abuse, a trick or an attempt to reach another customer's data is flagged with a reason for a human to review; nobody is blocked automatically",
+    "test": null,
+    "passes": false
+  },
+  {
     "id": "multilingual",
     "milestone": 3,
     "description": "The agent answers in English, Polish and Ukrainian",
@@ -136,6 +143,13 @@
     "id": "performance-dashboard",
     "milestone": 5,
     "description": "The Agent Performance Dashboard shows resolution, escalation, error, cost and time metrics",
+    "test": null,
+    "passes": false
+  },
+  {
+    "id": "flagged-chat-count",
+    "milestone": 5,
+    "description": "The dashboard shows how many chats were flagged, by reason",
     "test": null,
     "passes": false
   },
