@@ -52,7 +52,7 @@ npm run chat
 npm run chat -- ines@marlow.example
 ```
 
-The agent asks before it changes anything. `npm run test:live` checks it against the real
+Limits on messages and daily spending are in `src/agent/limits.ts`. The agent asks before it changes anything. `npm run test:live` checks it against the real
 model, and `npm run seed` resets the demo data.
 
 ## How it is built

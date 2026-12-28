@@ -63,6 +63,13 @@
     "passes": true
   },
   {
+    "id": "spending-limits",
+    "milestone": 2,
+    "description": "Code limits what a message, a user, a company and everyone together can spend on AI, and one company at its limit does not stop another",
+    "test": "test/limits.test.ts",
+    "passes": true
+  },
+  {
     "id": "knowledge-base-citations",
     "milestone": 3,
     "description": "Answers from the knowledge base cite the article they came from",

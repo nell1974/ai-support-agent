@@ -89,6 +89,10 @@ erDiagram
 `service_status` stands alone because it describes the whole platform, not one
 customer.
 
+`ai_usage` is also separate. It has one row per answered chat message, with the company,
+the user and the cost in millionths of a dollar. It has no foreign keys and `npm run seed`
+keeps it, because it counts real money.
+
 ## Allowed values
 
 | Column | Values |
@@ -100,6 +104,7 @@ customer.
 | `sync_jobs.status` | pending, running, completed, failed |
 | `logs.level` | info, warn, error |
 | `service_status.status` | operational, degraded, outage |
+| `ai_usage.pool` | customers, visitors |
 | `service` in `logs` and `service_status` | exports, sync, auth, api, dashboard |
 
 ## Good to know

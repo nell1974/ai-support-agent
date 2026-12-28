@@ -79,3 +79,16 @@ CREATE TABLE IF NOT EXISTS service_status (
 ) STRICT;
 
 CREATE INDEX IF NOT EXISTS logs_by_account ON logs (account_id, created_at);
+
+-- One row per answered chat message: what it cost in AI use, in millionths of a dollar. It is real money, so
+-- seeding keeps it. For that reason it has no foreign keys: seeding deletes and recreates the accounts.
+CREATE TABLE IF NOT EXISTS ai_usage (
+  id            INTEGER PRIMARY KEY,
+  pool          TEXT NOT NULL CHECK (pool IN ('customers', 'visitors')),
+  company_id    TEXT NOT NULL,
+  user_id       TEXT NOT NULL,
+  cost_microusd INTEGER NOT NULL CHECK (cost_microusd >= 0),
+  created_at    TEXT NOT NULL
+) STRICT;
+
+CREATE INDEX IF NOT EXISTS ai_usage_by_time ON ai_usage (pool, created_at);

@@ -2,21 +2,25 @@ import type { DatabaseSync } from "node:sqlite";
 import type Anthropic from "@anthropic-ai/sdk";
 import { ActionRefused, type PendingAction, runRetry } from "./actions.ts";
 import type { Customer } from "./customer.ts";
+import { LIMITS, LimitReached, type Limits } from "./limits.ts";
 import { systemPrompt } from "./prompt.ts";
+import { PRICE, type Usage, costOf, micro, reserve, settle } from "./spending.ts";
 import { TOOLS, runTool } from "./tools.ts";
 
 export const MODEL = "claude-opus-5-6";
-/** Stops a conversation turn that keeps calling tools without reaching an answer. */
-export const MAX_MODEL_CALLS = 10;
+/** Less room than this is not enough for a useful answer. */
+const MIN_REPLY_TOKENS = 1_000;
 
 /** The one thing the agent needs from the model API. Tests pass a scripted version. */
-export type CallModel = (request: Anthropic.MessageCreateParamsNonStreaming) => Promise<Pick<Anthropic.Message, "content" | "stop_reason">>;
+export type CallModel = (request: Anthropic.MessageCreateParamsNonStreaming) => Promise<Pick<Anthropic.Message, "content" | "stop_reason"> & { usage: Usage }>;
 
 export interface Reply {
   text: string;
   /** A change that waits for the customer. Show its summary and pass its ID to confirm(). */
   pending: PendingAction | null;
 }
+
+const bytes = (value: unknown) => Buffer.byteLength(JSON.stringify(value));
 
 /** One conversation with one signed-in customer. */
 export class SupportSession {
@@ -25,18 +29,25 @@ export class SupportSession {
   readonly #callModel: CallModel;
   readonly #now: () => Date;
   readonly #system: string;
+  readonly #limits: Limits;
   #messages: Anthropic.MessageParam[] = [];
   /** Facts for the model about confirmed or cancelled actions, sent with the next message. */
   #notes: string[] = [];
   #pending: PendingAction | null = null;
   #busy = false;
+  #sent = 0;
+  /** The most tokens that the first `messages` of the conversation can take, together with the prompt and tools. */
+  #known: { messages: number; tokens: number };
 
-  constructor(db: DatabaseSync, customer: Customer, callModel: CallModel, now: () => Date = () => new Date()) {
+  constructor(db: DatabaseSync, customer: Customer, callModel: CallModel, now: () => Date = () => new Date(), limits: Limits = LIMITS) {
     this.#db = db;
     this.#customer = customer;
     this.#callModel = callModel;
     this.#now = now;
+    this.#limits = limits;
     this.#system = systemPrompt(customer, now());
+    // A token is at least one byte. The extra 1,000 cover what the API adds around the tools.
+    this.#known = { messages: 0, tokens: bytes([this.#system, TOOLS]) + 1_000 };
   }
 
   /** Answers a chat message. Any message cancels a waiting action, because only confirm() may start one. */
@@ -52,18 +63,27 @@ export class SupportSession {
 
   /** Runs the waiting action. Call this from the app's confirm control only, never because of the model's output. */
   confirm(actionId: string): Promise<Reply> {
-    return this.#exclusive(() => {
+    return this.#exclusive(async () => {
       const action = this.#pending;
       if (!action || action.id !== actionId) throw new Error("This action is not waiting for confirmation");
       this.#pending = null;
+      let outcome: string;
       try {
         const newId = runRetry(this.#db, this.#customer, action, this.#now());
         this.#notes.push(`The customer confirmed the action and it was carried out. The new export job is ${newId} and its status is queued.`);
+        outcome = `The export was started again as ${newId} and is queued.`;
       } catch (error) {
         if (!(error instanceof ActionRefused)) throw error;
         this.#notes.push(`The customer confirmed the action, but nothing was changed: ${error.message}`);
+        outcome = `Nothing was changed: ${error.message}`;
       }
-      return this.#turn("I confirm this action.");
+      try {
+        return await this.#turn("I confirm this action.");
+      } catch (error) {
+        // The action itself costs no AI money, so a limit must not hide what happened.
+        if (error instanceof LimitReached) return { text: `${outcome} ${error.message}`, pending: null };
+        throw error;
+      }
     });
   }
 
@@ -79,36 +99,64 @@ export class SupportSession {
   }
 
   async #turn(text: string): Promise<Reply> {
+    if (text.length > this.#limits.messageChars) {
+      throw new LimitReached(`This message is too long. Please keep it under ${this.#limits.messageChars} characters.`);
+    }
+    if (this.#sent >= this.#limits.messagesPerChat) throw new LimitReached("This chat has reached its length limit. Please start a new one.");
+    const spender = { pool: "customers", companyId: this.#customer.accountId, userId: this.#customer.userId } as const;
+    const reservation = reserve(this.#db, spender, this.#limits, this.#now());
+    this.#sent++;
+
+    const bill = { spent: 0 };
     const start = this.#messages.length;
+    const known = this.#known;
     this.#messages.push({ role: "user", content: text });
     if (this.#notes.length > 0) this.#messages.push({ role: "system", content: this.#notes.join("\n") });
     try {
-      const reply = await this.#answer();
+      const reply = await this.#answer(bill);
       this.#notes = [];
       return reply;
     } catch (error) {
       // Forget the unfinished turn, so the customer can send the message again. The notes stay for that turn.
       this.#messages.length = start;
+      this.#known = known;
       this.#pending = null;
       throw error;
+    } finally {
+      settle(this.#db, reservation, bill.spent);
     }
   }
 
-  async #answer(): Promise<Reply> {
-    for (let call = 0; call < MAX_MODEL_CALLS; call++) {
-      const { content, stop_reason } = await this.#callModel({
+  async #answer(bill: { spent: number }): Promise<Reply> {
+    for (let call = 0; call < this.#limits.modelCallsPerMessage; call++) {
+      // Plan for the worst price, where nothing comes from the cache, and give the reply only what is left.
+      const inputCost = (this.#known.tokens + bytes(this.#messages.slice(this.#known.messages))) * PRICE.cacheWrite;
+      const left = micro(this.#limits.usdPerMessage) - bill.spent - inputCost;
+      const maxTokens = Math.min(this.#limits.replyTokens, Math.floor(left / PRICE.output));
+      if (maxTokens < MIN_REPLY_TOKENS) throw new LimitReached("This question needs more work than I can do in one message. Please start a new chat about one problem.");
+
+      const { content, stop_reason, usage } = await this.#callModel({
         model: MODEL,
-        max_tokens: 16_000,
+        max_tokens: maxTokens,
         output_config: { effort: "medium" },
         cache_control: { type: "ephemeral" },
         system: this.#system,
         tools: TOOLS,
         messages: [...this.#messages],
+      }).catch((error: unknown) => {
+        // An error answer from the API is free. After a lost connection nobody knows, so count the most it can have cost.
+        if (typeof (error as { status?: unknown } | null)?.status !== "number") bill.spent += inputCost + maxTokens * PRICE.output;
+        throw error;
       });
+      bill.spent += costOf(usage);
 
       // Any other reason, such as a refusal or a cut-off answer, can leave a half-written tool call.
       if (stop_reason !== "end_turn" && stop_reason !== "tool_use") throw new Error(`The model stopped early: ${stop_reason}`);
       this.#messages.push({ role: "assistant", content });
+      this.#known = {
+        messages: this.#messages.length,
+        tokens: usage.input_tokens + (usage.cache_creation_input_tokens ?? 0) + (usage.cache_read_input_tokens ?? 0) + usage.output_tokens,
+      };
 
       if (stop_reason === "end_turn") {
         const text = content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("\n").trim();
@@ -118,7 +166,7 @@ export class SupportSession {
       const results = content.flatMap((block) => (block.type === "tool_use" ? [this.#useTool(block)] : []));
       this.#messages.push({ role: "user", content: results });
     }
-    throw new Error(`No answer after ${MAX_MODEL_CALLS} model calls`);
+    throw new LimitReached(`No answer after ${this.#limits.modelCallsPerMessage} steps, so I stopped. Please ask about one specific problem.`);
   }
 
   #useTool({ id, name, input }: Anthropic.ToolUseBlock): Anthropic.ToolResultBlockParam {

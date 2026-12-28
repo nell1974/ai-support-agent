@@ -3,7 +3,8 @@ import { beforeEach, test } from "node:test";
 import type { DatabaseSync } from "node:sqlite";
 import type Anthropic from "@anthropic-ai/sdk";
 import { signIn } from "../src/agent/customer.ts";
-import { type CallModel, MAX_MODEL_CALLS, SupportSession } from "../src/agent/session.ts";
+import { LIMITS } from "../src/agent/limits.ts";
+import { type CallModel, SupportSession } from "../src/agent/session.ts";
 import { openDatabase } from "../src/db/database.ts";
 import { seed } from "../src/db/seed.ts";
 
@@ -15,9 +16,10 @@ beforeEach(() => {
 });
 
 type Step = Awaited<ReturnType<CallModel>> | Error;
-const say = (text: string) => ({ stop_reason: "end_turn", content: [{ type: "text", text, citations: null }] }) as Step;
+const usage = { input_tokens: 100, cache_creation_input_tokens: 0, cache_read_input_tokens: 0, output_tokens: 100 };
+const say = (text: string) => ({ usage, stop_reason: "end_turn", content: [{ type: "text", text, citations: null }] }) as Step;
 const use = (...calls: [name: string, input: unknown][]) =>
-  ({ stop_reason: "tool_use", content: calls.map(([name, input], i) => ({ type: "tool_use", id: `call_${i}`, name, input })) }) as Step;
+  ({ usage, stop_reason: "tool_use", content: calls.map(([name, input], i) => ({ type: "tool_use", id: `call_${i}`, name, input })) }) as Step;
 const RETRY: [string, unknown] = ["propose_export_retry", { export_id: "exp_1042" }];
 
 /** A conversation where the model follows a script. These tests prove what code allows, not how well the model reasons. */
@@ -146,7 +148,7 @@ test("tools in an unfinished answer never run", async () => {
 test("a turn stops when the model keeps calling tools", async () => {
   const { session, requests } = start(Array.from({ length: 50 }, () => use(["list_export_jobs", {}])));
   await assert.rejects(session.send("Hi"), /No answer after/);
-  assert.equal(requests.length, MAX_MODEL_CALLS);
+  assert.equal(requests.length, LIMITS.modelCallsPerMessage);
 });
 
 test("a second message has to wait for the first answer", async () => {
