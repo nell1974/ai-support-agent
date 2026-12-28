@@ -131,6 +131,17 @@ test("a failure hides the details from the browser", async (t) => {
   assert.equal(logged.mock.callCount(), 1);
 });
 
+test("the page shows the result of a confirmed action even if the model fails", async (t) => {
+  const logged = t.mock.method(console, "error", () => {});
+  const chat = await start();
+  steps = [use(["propose_ticket", { subject: "Stuck export", note: "Y", language: "en" }]), say("Please confirm."), new Error("secret detail")];
+  const { pending } = await post(`${chat}/messages`, { text: "Hi" });
+  const { text } = await post(`${chat}/confirm`, { actionId: pending.id });
+  assert.match(text, /^Your ticket PW-\d+ is open\./);
+  assert.doesNotMatch(text, /secret/);
+  assert.equal(logged.mock.callCount(), 1);
+});
+
 test("other websites cannot use the server", async () => {
   await post("/api/chats", { email: "maya@juniper.example" }, 403, { Origin: "http://evil.example" });
   await post("/api/chats", { email: "maya@juniper.example" }, 415, { "Content-Type": "text/plain" });

@@ -53,7 +53,7 @@ job and time.
 | The chat finds no `ANTHROPIC_API_KEY` | Follow "Chat in the terminal" in the project `README.md` |
 | Port 3000 is in use | Set the `PORT` environment variable before `npm start` |
 | Port 3001 is in use | Close the other `npm run web`, or set `PORT` before `npm run web` |
-| The page says the agent could not answer | The reason is in the terminal that runs `npm run web` |
+| The page says the agent could not answer, or not write a longer answer | The reason is in the terminal that runs `npm run web` |
 | An import cannot be found | Node runs the TypeScript directly, so imports need `.ts` |
 | Node cannot run the TypeScript files | Check that `node --version` is 24 or newer |
 
