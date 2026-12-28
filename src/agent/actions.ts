@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import type { Customer } from "./customer.ts";
+import { type ExportKind, type Language, TEXTS } from "./language.ts";
 
 export const RETRY_TIMEOUT_S = 600;
 
@@ -13,6 +14,7 @@ export interface RetryAction {
   readonly exportId: string;
   readonly timeoutS: number;
   readonly summary: string;
+  readonly language: Language;
 }
 
 export interface TicketAction {
@@ -21,22 +23,22 @@ export interface TicketAction {
   readonly subject: string;
   readonly note: string;
   readonly summary: string;
+  readonly language: Language;
 }
 
 /** An action that the rules forbid. The message is safe to show to the model. */
 export class ActionRefused extends Error {}
 
 /** Checks the rules for a retry and describes it. Changes nothing. */
-export function proposeRetry(db: DatabaseSync, customer: Customer, exportId: string): RetryAction {
+export function proposeRetry(db: DatabaseSync, customer: Customer, exportId: string, language: Language = "en"): RetryAction {
   const job = retryableJob(db, customer, exportId);
   return Object.freeze({
     type: "retry",
     id: randomUUID(),
     exportId,
     timeoutS: RETRY_TIMEOUT_S,
-    summary:
-      `Start the ${job.kind} export ${exportId} again from the beginning, ` +
-      `with ${RETRY_TIMEOUT_S} seconds allowed per attachment instead of ${job.attachment_timeout_s}.`,
+    summary: TEXTS[language].retry(job.kind as ExportKind, exportId, RETRY_TIMEOUT_S, Number(job.attachment_timeout_s)),
+    language,
   });
 }
 

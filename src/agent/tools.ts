@@ -5,6 +5,7 @@ import { ARTICLES, findArticle } from "../help/articles.ts";
 import { ActionRefused, type PendingAction, proposeRetry } from "./actions.ts";
 import type { Customer } from "./customer.ts";
 import { FLAG_REASONS, type FlagReason, isFlagReason } from "./flags.ts";
+import { LANGUAGES, toLanguage } from "./language.ts";
 import { proposeTicket, ticketsOf } from "./tickets.ts";
 
 export interface ToolOutcome {
@@ -24,6 +25,8 @@ const schema = (properties: Record<string, unknown> = {}) => ({
   required: Object.keys(properties),
   additionalProperties: false,
 });
+
+const LANGUAGE = { type: "string", enum: [...LANGUAGES], description: "The language you are answering in" };
 
 // No tool takes an account. The signed-in customer decides it, so the model has nothing to get wrong.
 export const TOOLS: Anthropic.Tool[] = [
@@ -58,7 +61,7 @@ export const TOOLS: Anthropic.Tool[] = [
       "Prepares a retry of one export with a longer attachment timeout. It does not start the retry: the customer sees the exact " +
       "action and must confirm it first. Use it only after the logs show an attachment timeout. It is refused if the export was already retried.",
     strict: true,
-    input_schema: schema({ export_id: { type: "string", description: "ID of the stuck export job" } }),
+    input_schema: schema({ export_id: { type: "string", description: "ID of the stuck export job" }, language: LANGUAGE }),
   },
   {
     name: "read_help_article",
@@ -75,13 +78,14 @@ export const TOOLS: Anthropic.Tool[] = [
       "the subject and must confirm it first. The support team also gets the chat and a list of what you checked.",
     strict: true,
     input_schema: schema({
-      subject: { type: "string", description: "The problem in under 12 plain words. The customer sees it" },
+      subject: { type: "string", description: "The problem in under 12 plain words, in the customer's language. The customer sees it" },
       note: {
         type: "string",
         description:
-          "For the support team only: what the customer reported, what you found with job IDs, file names, error codes, limits and times, " +
+          "For the support team only, in English: what the customer reported, what you found with job IDs, file names, error codes, limits and times, " +
           "what was already tried, and what is still unknown. Facts only, no guesses",
       },
+      language: LANGUAGE,
     }),
   },
   {
@@ -128,9 +132,9 @@ export function runTool(db: DatabaseSync, customer: Customer, name: string, inpu
     case "check_service_status":
       return read(db, "/service-status");
     case "propose_export_retry":
-      return propose(() => proposeRetry(db, customer, String(args.export_id)));
+      return propose(() => proposeRetry(db, customer, String(args.export_id), toLanguage(args.language)));
     case "propose_ticket":
-      return propose(() => proposeTicket(db, customer, String(args.subject ?? ""), String(args.note ?? "")));
+      return propose(() => proposeTicket(db, customer, String(args.subject ?? ""), String(args.note ?? ""), toLanguage(args.language)));
     case "list_tickets":
       return { content: JSON.stringify(ticketsOf(db, customer)), isError: false };
     case "flag_chat":

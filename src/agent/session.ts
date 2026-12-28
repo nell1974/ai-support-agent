@@ -6,6 +6,7 @@ import { type Article, cite, findArticle } from "../help/articles.ts";
 import { describeCheck } from "./checks.ts";
 import type { Customer } from "./customer.ts";
 import { flagChat, foreignJob } from "./flags.ts";
+import { TEXTS } from "./language.ts";
 import { LIMITS, LimitReached, type Limits } from "./limits.ts";
 import { systemPrompt } from "./prompt.ts";
 import { PRICE, type Usage, costOf, micro, reserve, settle } from "./spending.ts";
@@ -110,11 +111,11 @@ export class SupportSession {
         if (action.type === "retry") {
           const newId = runRetry(this.#db, this.#customer, action, this.#now());
           this.#notes.push(`The customer confirmed the action and it was carried out. The new export job is ${newId} and its status is queued.`);
-          outcome = `The export was started again as ${newId} and is queued.`;
+          outcome = TEXTS[action.language].retried(newId);
         } else {
           ticket = openTicket(this.#db, this.#customer, { ...action, chatId: this.chatId, checks: this.#checked.join("\n") }, this.#now());
           this.#notes.push(`The customer confirmed the action and it was carried out. The new ticket is ${ticket} and its status is open.`);
-          outcome = `Your ticket ${ticket} is open.`;
+          outcome = TEXTS[action.language].ticketOpen(ticket);
         }
       } catch (error) {
         if (!(error instanceof ActionRefused)) throw error;

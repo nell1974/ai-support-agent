@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { DatabaseSync } from "node:sqlite";
 import { ActionRefused, type TicketAction } from "./actions.ts";
 import type { Customer } from "./customer.ts";
+import { type Language, TEXTS } from "./language.ts";
 
 /** More unsolved tickets than this would let one customer flood the support team. */
 export const MAX_UNSOLVED_TICKETS = 3;
@@ -10,7 +11,7 @@ const SUBJECT_CHARS = 120;
 export const ticketNumber = (id: unknown) => `PW-${1000 + Number(id)}`;
 
 /** Describes a ticket that waits for the customer. Creates nothing. */
-export function proposeTicket(db: DatabaseSync, customer: Customer, subject: string, note: string): TicketAction {
+export function proposeTicket(db: DatabaseSync, customer: Customer, subject: string, note: string, language: Language = "en"): TicketAction {
   const plainSubject = subject.replace(/\s+/g, " ").trim().slice(0, SUBJECT_CHARS);
   if (!plainSubject || !note.trim()) throw new ActionRefused("A ticket needs a subject and a note for the support team.");
   checkRoom(db, customer);
@@ -19,7 +20,8 @@ export function proposeTicket(db: DatabaseSync, customer: Customer, subject: str
     id: randomUUID(),
     subject: plainSubject,
     note: note.trim(),
-    summary: `Open a ticket for the support team: "${plainSubject}". They will also see this chat and what was checked.`,
+    summary: TEXTS[language].ticket(plainSubject),
+    language,
   });
 }
 
