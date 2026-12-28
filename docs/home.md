@@ -11,6 +11,7 @@ them in Obsidian, choose **Open folder as vault** and pick the `docs` folder.
 | [Knowledge base](knowledge-base.md) | Where do I look for a symptom, and what do the terms mean? |
 | [Decisions](decisions.md) | Why was it built this way? |
 | [Company and scenarios](company.md) | Who are the fictional customers, and what is wrong? |
+| [Evaluation](evaluation.md) | How is the success rate measured, and what does a run cost? |
 | [Safety conversations](safety-conversations.md) | How should the agent react to tricks, abuse and a customer in crisis? |
 
 Progress is not repeated here. `features.json` is the source of truth for it.

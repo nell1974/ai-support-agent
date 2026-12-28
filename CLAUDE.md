@@ -9,6 +9,8 @@ missing. The main goal is measured performance, not the number of features.
 - `npm test`: tests only.
 - `npm run test:live`: agent tests with the real model. Needs a key and costs money, so
   run it only when the agent's prompt, tools or model change.
+- `npm run evaluate -- --budget <dollars>`: score the test conversations with the real model.
+  Costs money, so ask before a full run. See `docs/evaluation.md`.
 - `npm run chat -- <email>`: chat with the agent as a demo customer.
 - `npm run seed`: create `data/parcelwren.db` with the demo data (see `docs/company.md`).
 

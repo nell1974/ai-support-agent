@@ -156,6 +156,18 @@ npm run chat -- ines@marlow.example
 Limits on messages and daily spending are in `src/agent/limits.ts`. `npm run test:live` checks the agent against the real
 model, and `npm run seed` resets the demo data.
 
+## Measure the agent
+
+40 test conversations with known right outcomes are scored by code. This uses the real model, so it
+costs money, but never more than the budget you give:
+
+```sh
+npm run evaluate -- --budget 1.25
+```
+
+[Evaluation](docs/evaluation.md) explains the scoring and what it cannot tell. No full run has been
+made yet, so there is no result to quote.
+
 ## Who built it
 
 Claude Code writes the code. The project owner, who has a technical support background, chooses the
