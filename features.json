@@ -39,7 +39,7 @@
     "milestone": 2,
     "description": "The agent diagnoses a stuck export by calling tools",
     "test": "test/agent.live.ts",
-    "passes": false
+    "passes": true
   },
   {
     "id": "action-confirmation",
