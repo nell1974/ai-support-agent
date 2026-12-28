@@ -130,6 +130,9 @@ npm run support -- PW-1001 solved
 The first command lists the unsolved tickets. The second shows one with the agent's note, what
 was checked and the whole chat. The third sets its status to `open`, `in_progress` or `solved`.
 
+The list also shows chats that the agent flagged for abuse, a trick or an attempt to reach
+another customer's data. `npm run support -- F-1` shows one, and `F-1 clear` clears it.
+
 ## Chat in the terminal
 
 The agent uses the Claude API, which is billed separately from a claude.ai plan.

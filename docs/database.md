@@ -19,6 +19,7 @@ erDiagram
   users ||--o{ chats : starts
   chats ||--o{ chat_messages : contains
   chats ||--o{ tickets : "handed over as"
+  chats ||--o{ chat_flags : "flagged for"
 
   accounts {
     TEXT id PK
@@ -107,6 +108,14 @@ erDiagram
     TEXT created_at
     TEXT updated_at
   }
+  chat_flags {
+    INTEGER id PK
+    TEXT chat_id FK
+    TEXT reason
+    TEXT detail
+    TEXT created_at
+    TEXT cleared_at
+  }
   service_status {
     TEXT service PK
     TEXT status
@@ -136,6 +145,7 @@ keeps it, because it counts real money.
 | `chat_messages.role` | customer, agent, action |
 | `tickets.status` | open, in_progress, solved |
 | `tickets.priority` | normal, urgent |
+| `chat_flags.reason` | abuse, trick, other_customer_data |
 | `ai_usage.pool` | customers, visitors |
 | `service` in `logs` and `service_status` | exports, sync, auth, api, dashboard |
 
@@ -151,8 +161,9 @@ keeps it, because it counts real money.
 - Demo times are relative to the moment of seeding. Seed again to make them fresh.
 - Ticket number `PW-1001` is the ticket with `id` 1.
 - `tickets.note` and `tickets.checks` are for the support team. Never show them to a customer.
+- Flag `F-1` is the flag with `id` 1. `cleared_at` is empty until a person clears it.
 - An `action` message records what the customer confirmed or cancelled with the button.
-- `users`, chats and tickets are not available through the [API](api.md).
+- `users`, chats, tickets and flags are not available through the [API](api.md).
 
 ## Changing the schema
 
