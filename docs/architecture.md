@@ -63,6 +63,7 @@ flowchart LR
 | `scripts/` | Command line entry points for seeding, starting and chatting |
 | `src/evaluation/` | The 40 scored conversations, the scoring and the report, see [Evaluation](evaluation.md) |
 | `src/features.ts` | Checks that `features.json` claims nothing without a test |
+| `results/` | Saved runs of the scored conversations |
 | `test/` | API tests over real HTTP, scenario data tests, feature list tests |
 
 ## One account request, step by step
@@ -214,8 +215,7 @@ The planned parts, by milestone in `features.json`:
 
 ```mermaid
 flowchart LR
-  m4["4: Evaluation on<br/>test conversations"]
-  m4 --> m5["5: Performance<br/>dashboard"]
+  m5["5: Performance<br/>dashboard"]
   m5 --> m6["6: Public demo<br/>and its limits"]
 ```
 

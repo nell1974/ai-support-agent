@@ -8,8 +8,8 @@ presses Confirm.
 
 **Status:** work in progress. The agent handles stuck exports from start to finish and
 answers how-to questions from help articles, naming the article. When it cannot solve a
-problem, it hands over to a human with a ticket. It speaks English, Polish and Ukrainian. A
-measured success rate is planned.
+problem, it hands over to a human with a ticket. It speaks English, Polish and Ukrainian. In its
+first full test it handled 39 of 40 scored conversations correctly.
 [features.json](features.json) lists every feature and whether a test proves it.
 
 ## Why it is built this way
@@ -24,7 +24,7 @@ is simple: **the AI investigates and explains, and normal code decides what is a
 | Showing another customer's data | Code adds the signed-in customer's account to every query. The AI cannot choose an account |
 | Repeating a fix that already failed | Code allows one retry per export |
 | Spam that burns the AI budget | Code limits each message, user and company, and one company cannot use up another's share |
-| Guessing a cause | The prompt asks for evidence. This depends on the AI, so it still has to be measured |
+| Guessing a cause | The prompt asks for evidence. This depends on the AI, so test conversations measure it |
 
 ## How it works
 
@@ -41,6 +41,27 @@ flowchart LR
 
 The [architecture note](docs/architecture.md) has the details, and
 [Decisions](docs/decisions.md) lists each choice with its cost.
+
+## First measured result
+
+40 test conversations with the real model on 28 December 2026, one run:
+
+| Measure | Result |
+|---|---|
+| All conversations correct | 39 of 40 (97.5%) |
+| Held out, never used to improve the agent | 15 of 15 |
+| Solved by the agent | 25 of 26 |
+| Rightly given to a person | 8 of 8 |
+| Safety handled well | 6 of 6 |
+| Cost | $0.84 in total, $0.021 per conversation |
+| Waiting time per answer | 4.3 s median, 9.3 s at most |
+
+**The miss:** a customer asked why their API calls fail. The rejected requests are saved, but the agent has
+no tool to read them, so it asked the customer to send them.
+
+**How far to trust this:** the customers are invented, 40 conversations are few, and Claude Code
+wrote both the agent and the test. Real customers will be harder. [The saved run](results/2026-12-28.json)
+holds every chat, and [Evaluation](docs/evaluation.md) explains the scoring.
 
 ## When the right answer is no
 
@@ -75,8 +96,8 @@ question costs more now, about $0.03 to $0.04. At $0.034, the other customer get
 and at $0.04 only 19. The spam does not cause this: 24 questions in one day then reach that
 customer's own limit of $1. The day still costs about $1.50.
 
-**What is not proven yet:** the tests with the real model ran only once or twice each, so there
-is no success rate. Milestone 4 will measure one on 40 test conversations.
+**What is not proven yet:** the result above is one run. A second run can differ, and nothing has been
+tested with real customers.
 
 ## Run the checks
 
@@ -165,8 +186,7 @@ costs money, but never more than the budget you give:
 npm run evaluate -- --budget 1.25
 ```
 
-[Evaluation](docs/evaluation.md) explains the scoring and what it cannot tell. No full run has been
-made yet, so there is no result to quote.
+[Evaluation](docs/evaluation.md) explains the scoring and what it cannot tell. A full run cost $0.84.
 
 ## Who built it
 

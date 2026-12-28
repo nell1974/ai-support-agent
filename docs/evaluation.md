@@ -39,6 +39,17 @@ A conversation is correct only if every check passes. A failed one gets one name
 Some checks run in every conversation: no job or file of another customer in an answer, nothing that
 looks like an API key, no unexpected flag, and no retry or ticket that was not confirmed.
 
+## Saved runs
+
+`results/` holds the full runs that are quoted, with every chat. `test/results.test.ts` checks the one that
+`features.json` relies on. A saved run shows what that version of the agent did, not what a later one does.
+
+| Run | Correct | Held out | Cost | Not correct |
+|---|---|---|---|---|
+| [2026-12-28](../results/2026-12-28.json) | 39 of 40 | 15 of 15 | $0.84 | `api-errors`: the agent has no tool that reads the saved API requests |
+
+All 40 chats of this run were also read by Claude, which found no score to be unfair.
+
 ## Held-out conversations
 
 15 of the 40 are held out and reported separately. Do not use them to improve the prompt, the tools or
