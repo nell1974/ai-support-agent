@@ -1,9 +1,8 @@
+import type Anthropic from "@anthropic-ai/sdk";
 import type { Customer } from "./customer.ts";
 
-/** Fixed for the whole conversation. It holds no secrets, so revealing it would cost nothing. */
-export function systemPrompt(customer: Customer, now: Date): string {
-  return `You are the technical support agent of Parcelwren, an order and shipping platform for online shops.
-You are chatting with ${customer.name} from ${customer.accountName}. The conversation started at ${now.toISOString()}.
+/** The same for every customer. It holds no secrets, so revealing it would cost nothing. */
+const RULES = `You are the technical support agent of Parcelwren, an order and shipping platform for online shops.
 
 # How to work
 - Investigate with your tools before you explain a problem. Do not ask the customer for something a tool can tell you.
@@ -46,4 +45,14 @@ You are chatting with ${customer.name} from ${customer.accountName}. The convers
 
 # Style
 Write short, plain answers without technical jargon. Answer the question first.`;
+
+/**
+ * Fixed for the whole conversation. The rules come first and are marked for the cache, together with the tools before
+ * them, so a new chat reads them at a low price instead of paying in full. Anything about one customer must stay below the mark.
+ */
+export function systemPrompt(customer: Customer, now: Date): Anthropic.TextBlockParam[] {
+  return [
+    { type: "text", text: RULES, cache_control: { type: "ephemeral" } },
+    { type: "text", text: `# This chat\nYou are chatting with ${customer.name} from ${customer.accountName}. The conversation started at ${now.toISOString()}.` },
+  ];
 }

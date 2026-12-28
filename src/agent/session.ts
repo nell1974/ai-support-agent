@@ -42,7 +42,7 @@ export class SupportSession {
   readonly #customer: Customer;
   readonly #callModel: CallModel;
   readonly #now: () => Date;
-  readonly #system: string;
+  readonly #system: Anthropic.TextBlockParam[];
   readonly #limits: Limits;
   readonly #onTool: OnTool;
   #messages: Anthropic.MessageParam[] = [];
