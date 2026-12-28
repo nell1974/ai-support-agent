@@ -37,4 +37,5 @@ when a pull request makes a choice that someone would later question.
 | Chats on the page live in memory | No new tables to protect | A restart ends every chat |
 | The agent picks a help article from a list of titles, without a search index | Five articles fit in the tool description, and nothing can be missed by a search | With many articles, the list gets long and a search is needed |
 | Code adds a missing article title to the answer | A source never depends on the model remembering it | A title can appear although the article did not help |
+| The rules in the prompt come before anything about the customer | Chats share them in the cache, which makes each new chat cheaper | Text about one customer must stay in the last part, or the saving is lost |
 | Notes live in the repository | They are reviewed together with the code | They must be updated in the same pull request |

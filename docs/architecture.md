@@ -169,6 +169,8 @@ because the prompt and the tool list are longer.
 - If the program crashes during an answer, the full $0.25 stays counted.
 - Four companies that use everything on the same day reach the emergency brake, and then
   everyone is paused. Raise it as the number of customers grows.
+- The tools and the rules in the prompt are the same for every customer, so a chat that starts within
+  5 minutes of another reads them from the cache. In one real run that saved about $0.015 per chat.
 - The prices are fixed in `src/agent/spending.ts`. Update them when the model changes.
 - The monthly limit in the Claude Console is still the last line of defence.
 
