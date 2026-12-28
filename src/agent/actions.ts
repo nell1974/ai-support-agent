@@ -5,20 +5,32 @@ import type { Customer } from "./customer.ts";
 export const RETRY_TIMEOUT_S = 600;
 
 /** One exact change that waits for the customer. Code writes the summary, so the model cannot misdescribe it. */
-export interface PendingAction {
+export type PendingAction = RetryAction | TicketAction;
+
+export interface RetryAction {
+  readonly type: "retry";
   readonly id: string;
   readonly exportId: string;
   readonly timeoutS: number;
   readonly summary: string;
 }
 
-/** A retry that the rules forbid. The message is safe to show to the model. */
+export interface TicketAction {
+  readonly type: "ticket";
+  readonly id: string;
+  readonly subject: string;
+  readonly note: string;
+  readonly summary: string;
+}
+
+/** An action that the rules forbid. The message is safe to show to the model. */
 export class ActionRefused extends Error {}
 
 /** Checks the rules for a retry and describes it. Changes nothing. */
-export function proposeRetry(db: DatabaseSync, customer: Customer, exportId: string): PendingAction {
+export function proposeRetry(db: DatabaseSync, customer: Customer, exportId: string): RetryAction {
   const job = retryableJob(db, customer, exportId);
   return Object.freeze({
+    type: "retry",
     id: randomUUID(),
     exportId,
     timeoutS: RETRY_TIMEOUT_S,
@@ -29,7 +41,7 @@ export function proposeRetry(db: DatabaseSync, customer: Customer, exportId: str
 }
 
 /** Carries out a confirmed retry and returns the new job's ID. Call this only after the customer confirmed. */
-export function runRetry(db: DatabaseSync, customer: Customer, action: PendingAction, now: Date): string {
+export function runRetry(db: DatabaseSync, customer: Customer, action: RetryAction, now: Date): string {
   const newId = `exp_${randomUUID().slice(0, 8)}`;
   const time = now.toISOString();
 

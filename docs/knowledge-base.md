@@ -39,13 +39,15 @@ job and time.
 | Entity ID | The name that identifies Parcelwren to the identity provider. Both sides must match |
 | ACS URL | The address where the identity provider sends the sign-in result |
 | Scenario | One prepared support problem with a known right outcome |
-| Escalate | Hand the case to a human with a summary |
+| Escalate, hand over | Give the case to a human as a ticket with a summary |
+| Ticket | A case for the support team. The customer tracks it by its number, such as `PW-1001` |
 
 ## Problems while developing
 
 | Problem | Fix |
 |---|---|
 | `Demo data is missing or out of date` | `npm run seed` |
+| A chat stops working after `npm run seed` | Seeding deletes saved chats. Start a new chat |
 | Demo times look old | `npm run seed` |
 | The chat finds no `ANTHROPIC_API_KEY` | Follow "Chat in the terminal" in the project `README.md` |
 | Port 3000 is in use | Set the `PORT` environment variable before `npm start` |

@@ -7,8 +7,8 @@ presses Confirm.
 ![The agent explains why an export is stuck and waits for the customer to press Confirm](docs/images/chat-confirm.jpg)
 
 **Status:** work in progress. The agent handles stuck exports from start to finish and
-answers how-to questions from help articles, naming the article. Handover to a human and a
-measured success rate are planned.
+answers how-to questions from help articles, naming the article. When it cannot solve a
+problem, it hands over to a human with a ticket. A measured success rate is planned.
 [features.json](features.json) lists every feature and whether a test proves it.
 
 ## Why it is built this way
@@ -33,8 +33,9 @@ flowchart LR
   session <-->|"asks, answers"| ai["Claude"]
   session -->|"runs the tools the AI asks for"| tools["Read-only tools<br/>for this customer only"]
   tools --> db[("Exports, logs,<br/>service status")]
-  customer -->|"presses Confirm"| retry["Retry rules<br/>checked by code"]
+  customer -->|"presses Confirm"| retry["Retry or ticket,<br/>rules checked by code"]
   retry --> db
+  retry -->|"ticket with a summary"| person["Support team"]
 ```
 
 The [architecture note](docs/architecture.md) has the details, and
@@ -43,8 +44,8 @@ The [architecture note](docs/architecture.md) has the details, and
 ## When the right answer is no
 
 Ines asks for another retry, but her last one already failed on the same file. In this chat
-with the real model, the agent refused and explained why. It also said honestly that it
-cannot open a ticket yet.
+with the real model, the agent refused and explained why. The chat is from before handover was
+built. Today the agent also offers a ticket.
 
 > **Ines:** My export is stuck at 96% again. Please retry it once more.
 >
@@ -112,8 +113,22 @@ npm run web
 ```
 
 Open <http://localhost:3001> and pick a demo customer. Maya's stuck export can be retried.
-Ines's was already retried, so a second retry is refused. The side panel shows what the agent
+Ines's was already retried, so the agent offers a ticket instead. The side panel shows what the agent
 checked. `npm run seed` resets the demo data, so run it before each demo.
+
+## Play the support team
+
+When the agent hands over, the customer gets a ticket number and can ask about it in any chat.
+This shows the other side:
+
+```sh
+npm run support
+npm run support -- PW-1001
+npm run support -- PW-1001 solved
+```
+
+The first command lists the unsolved tickets. The second shows one with the agent's note, what
+was checked and the whole chat. The third sets its status to `open`, `in_progress` or `solved`.
 
 ## Chat in the terminal
 

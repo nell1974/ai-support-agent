@@ -24,6 +24,10 @@ when a pull request makes a choice that someone would later question.
 | Spending limits in our own code and SQLite | No Redis or gateway to run, and tests can prove them | They hold for one database only. Several servers would need a shared one |
 | The most a message may cost is reserved before it starts | Chats at the same time cannot overshoot a limit together | A user is paused with up to $0.25 left |
 | No automatic retry of a failed model call | A repeated call could be billed twice unseen | A short outage shows an error, and the customer sends the message again |
+| The customer confirms a ticket before it opens | The agent changes nothing on its own | A customer who closes the page first has no ticket |
+| In a crisis, the handover needs no confirmation | Waiting for a button press could cost a life | The AI can be wrong, and then a person reads a chat for nothing |
+| The support team is a terminal command | It proves the handover without building a second app | Nobody is notified. A real product would connect a ticket system |
+| Chats are saved in full | A person can take over without asking everything again | Chats can hold personal data. A real product needs a deletion rule |
 | One retry per export, enforced in code | A longer timeout that failed once is not the real fix | A person must handle rare cases where a second retry would help |
 | The chat page is plain HTML and JavaScript | One small page needs no framework, build step or dependency | A larger interface would need more structure |
 | The page answers in one piece, without streaming | The server stays simple | The customer waits several seconds and sees only "checking" |

@@ -36,6 +36,6 @@ while ((message = await reader.next())) {
       continue;
     }
     console.error(`\nThe agent could not answer: ${error instanceof Error ? error.message : error}\n`);
-    if (confirmed) console.error("Your confirmation may already have been carried out. Ask the agent about the export to check.\n");
+    if (confirmed) console.error("Your confirmation may already have been carried out. Ask the agent to check.\n");
   }
 }
