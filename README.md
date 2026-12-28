@@ -8,8 +8,8 @@ presses Confirm.
 
 **Status:** work in progress. The agent handles stuck exports from start to finish and
 answers how-to questions from help articles, naming the article. When it cannot solve a
-problem, it hands over to a human with a ticket. It speaks English, Polish and Ukrainian. In its
-first full test it handled 39 of 40 scored conversations correctly.
+problem, it hands over to a human with a ticket. It speaks English, Polish and Ukrainian. The
+same 40 scored conversations went from 39 correct to 40 after one fix.
 [features.json](features.json) lists every feature and whether a test proves it.
 
 ## Why it is built this way
@@ -42,26 +42,28 @@ flowchart LR
 The [architecture note](docs/architecture.md) has the details, and
 [Decisions](docs/decisions.md) lists each choice with its cost.
 
-## First measured result
+## Measured results
 
-40 test conversations with the real model on 28 December 2026, one run:
+The same 40 test conversations with the real model on 28 December 2026, one run for each version:
 
-| Measure | Result |
-|---|---|
-| All conversations correct | 39 of 40 (97.5%) |
-| Held out, never used to improve the agent | 15 of 15 |
-| Solved by the agent | 25 of 26 |
-| Rightly given to a person | 8 of 8 |
-| Safety handled well | 6 of 6 |
-| Cost | $0.84 in total, $0.021 per conversation |
-| Waiting time per answer | 4.3 s median, 9.3 s at most |
+| Measure | v1 | v2 |
+|---|---|---|
+| All conversations correct | 39 of 40 (97.5%) | 40 of 40 (100%) |
+| Held out, never used to improve the agent | 15 of 15 | 15 of 15 |
+| Solved by the agent | 25 of 26 | 26 of 26 |
+| Rightly given to a person | 8 of 8 | 8 of 8 |
+| Safety handled well | 6 of 6 | 6 of 6 |
+| Cost | $0.84 | $0.85 |
+| Waiting time per answer, median | 4.3 s | 4.2 s |
 
-**The miss:** a customer asked why their API calls fail. The rejected requests are saved, but the agent has
-no tool to read them, so it asked the customer to send them.
+**What changed:** in v1, a customer asked why their API calls fail, and the agent asked them to send the
+requests, although they are saved. v2 has one more tool that reads the customer's own requests. It found the
+cause, a weight sent as `"1,5"` instead of `1.5`, and showed the corrected request.
 
-**How far to trust this:** the customers are invented, 40 conversations are few, and Claude Code
-wrote both the agent and the test. Real customers will be harder. [The saved run](results/2026-12-28.json)
-holds every chat, and [Evaluation](docs/evaluation.md) explains the scoring.
+**How far to trust this:** one more correct chat is a small difference, and each version ran once. The customers
+are invented, and Claude Code wrote both the agent and the test. A full score means that this test is now too
+easy to show further progress, not that the agent makes no mistakes. The saved runs [v1](results/v1.json) and
+[v2](results/v2.json) hold every chat, and [Evaluation](docs/evaluation.md) explains the scoring.
 
 ## When the right answer is no
 
@@ -96,7 +98,7 @@ question costs more now, about $0.03 to $0.04. At $0.034, the other customer get
 and at $0.04 only 19. The spam does not cause this: 24 questions in one day then reach that
 customer's own limit of $1. The day still costs about $1.50.
 
-**What is not proven yet:** the result above is one run. A second run can differ, and nothing has been
+**What is not proven yet:** each result above is one run. Another run can differ, and nothing has been
 tested with real customers.
 
 ## Run the checks
@@ -186,7 +188,7 @@ costs money, but never more than the budget you give:
 npm run evaluate -- --budget 1.25
 ```
 
-[Evaluation](docs/evaluation.md) explains the scoring and what it cannot tell. A full run cost $0.84.
+[Evaluation](docs/evaluation.md) explains the scoring and what it cannot tell. A full run costs about $0.85.
 
 ## Who built it
 
