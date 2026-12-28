@@ -15,7 +15,8 @@ flowchart LR
   schema["Tables<br/>src/db/schema.sql"] --> db
 ```
 
-There is no agent, chat page or dashboard yet.
+The agent's tools and its one action exist in `src/agent/`, but nothing calls them yet.
+There is no chat or dashboard.
 
 | Part | Job |
 |---|---|
@@ -24,6 +25,9 @@ There is no agent, chat page or dashboard yet.
 | `src/db/database.ts` | Opens a database and creates missing tables |
 | `src/db/schema.sql` | Defines the tables, see [Database](database.md) |
 | `src/db/seed.ts` | Replaces all data with the [support scenarios](company.md) |
+| `src/agent/customer.ts` | Finds the signed-in customer and their account |
+| `src/agent/tools.ts` | Describes the agent's tools and runs them for that customer |
+| `src/agent/actions.ts` | Holds the retry rules and carries out a confirmed retry |
 | `scripts/` | Command line entry points for seeding and starting |
 | `src/features.ts` | Checks that `features.json` claims nothing without a test |
 | `test/` | API tests over real HTTP, scenario data tests, feature list tests |
@@ -44,7 +48,12 @@ There is no agent, chat page or dashboard yet.
 - **Local only:** for that reason, `npm start` listens on `127.0.0.1`.
 - **SQL:** table and column names come from a fixed list in the router. Values are
   always passed as parameters.
-- **Read-only:** the API has no way to change data.
+- **Read-only API:** the API has no way to change data. Only `src/agent/actions.ts` can,
+  and its single action adds a retry of an export.
+- **Agent tools:** no tool accepts an account. The code adds the account of the
+  signed-in customer to every query.
+- **Retry rules:** an export can be retried once, and only after an attachment timeout.
+  The rules run when the retry is proposed and again when it is carried out.
 
 ## What is planned
 
