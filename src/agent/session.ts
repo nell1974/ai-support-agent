@@ -1,6 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import type Anthropic from "@anthropic-ai/sdk";
 import { ActionRefused, type PendingAction, runRetry } from "./actions.ts";
+import { type Article, cite, findArticle } from "../help/articles.ts";
 import type { Customer } from "./customer.ts";
 import { LIMITS, LimitReached, type Limits } from "./limits.ts";
 import { systemPrompt } from "./prompt.ts";
@@ -41,6 +42,8 @@ export class SupportSession {
   /** Facts for the model about confirmed or cancelled actions, sent with the next message. */
   #notes: string[] = [];
   #pending: PendingAction | null = null;
+  /** The help articles that the model opened for the current message. */
+  #opened: Article[] = [];
   #busy = false;
   #sent = 0;
   /** The most tokens that the first `messages` of the conversation can take, together with the prompt and tools. */
@@ -132,6 +135,7 @@ export class SupportSession {
     const reservation = reserve(this.#db, spender, this.#limits, this.#now());
     this.#sent++;
 
+    this.#opened = [];
     const bill = { spent: 0 };
     const start = this.#messages.length;
     const known = this.#known;
@@ -186,7 +190,7 @@ export class SupportSession {
       if (stop_reason === "end_turn") {
         const text = content.flatMap((block) => (block.type === "text" ? [block.text] : [])).join("\n").trim();
         if (!text) throw new Error("The model gave an empty answer");
-        return { text, pending: this.#pending };
+        return { text: cite(text, this.#opened), pending: this.#pending };
       }
       const results = content.flatMap((block) => (block.type === "tool_use" ? [this.#useTool(block)] : []));
       this.#messages.push({ role: "user", content: results });
@@ -202,6 +206,8 @@ export class SupportSession {
       return { type: "tool_result", tool_use_id: id, content: "Another action is already waiting for the customer.", is_error: true };
     }
     if (action) this.#pending = action;
+    const article = name === "read_help_article" && !isError ? findArticle((input as { article?: unknown }).article) : undefined;
+    if (article && !this.#opened.includes(article)) this.#opened.push(article);
     return { type: "tool_result", tool_use_id: id, content, is_error: isError };
   }
 }

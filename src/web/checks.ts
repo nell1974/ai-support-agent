@@ -1,3 +1,5 @@
+import { findArticle } from "../help/articles.ts";
+
 /** One line in the side panel. */
 export interface Check {
   label: string;
@@ -21,6 +23,8 @@ function label(name: string, args: Record<string, unknown>): string {
       return "Checked the service status";
     case "propose_export_retry":
       return `Asked to retry ${args.export_id}`;
+    case "read_help_article":
+      return `Read the help article ${findArticle(args.article)?.title ?? args.article}`;
     default:
       return `Tried an unknown tool: ${name}`;
   }

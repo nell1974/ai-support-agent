@@ -1,6 +1,7 @@
 import type { DatabaseSync } from "node:sqlite";
 import type Anthropic from "@anthropic-ai/sdk";
 import { route } from "../api/router.ts";
+import { ARTICLES, findArticle } from "../help/articles.ts";
 import { ActionRefused, type PendingAction, proposeRetry } from "./actions.ts";
 import type { Customer } from "./customer.ts";
 
@@ -53,6 +54,14 @@ export const TOOLS: Anthropic.Tool[] = [
     strict: true,
     input_schema: schema({ export_id: { type: "string", description: "ID of the stuck export job" } }),
   },
+  {
+    name: "read_help_article",
+    description:
+      "Returns one help article. Read it before you explain how to do something in Parcelwren. These are all the articles:\n" +
+      ARTICLES.map(({ id, title }) => `- ${id}: ${title}`).join("\n"),
+    strict: true,
+    input_schema: schema({ article: { type: "string", enum: ARTICLES.map(({ id }) => id) } }),
+  },
 ];
 
 /** Runs one tool for the signed-in customer. A failure becomes an answer that the model can react to. */
@@ -78,6 +87,10 @@ export function runTool(db: DatabaseSync, customer: Customer, name: string, inpu
         if (error instanceof ActionRefused) return { content: error.message, isError: true };
         throw error;
       }
+    case "read_help_article": {
+      const article = findArticle(args.article);
+      return article ? { content: article.text, isError: false } : { content: "This help article does not exist.", isError: true };
+    }
     default:
       return { content: `Unknown tool: ${name}`, isError: true };
   }

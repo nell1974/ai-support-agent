@@ -38,6 +38,19 @@ test("scenario 6: does not offer another retry after one failed", async (t) => {
   assert.equal(count(), before);
 });
 
+test("a how-to question is answered from its article, and a missing one is not invented", async (t) => {
+  const { session } = start("maya@juniper.example");
+  const known = await session.send("How do I invite a colleague who should only work with orders?");
+  t.diagnostic(known.text);
+  assert.match(known.text, /Settings\W+Team/);
+  assert.match(known.text, /member/i);
+  assert.match(known.text, /Invite teammates and choose their role/);
+
+  const unknown = await session.send("And how do I change the colours of my packing slips?");
+  t.diagnostic(unknown.text);
+  assert.doesNotMatch(unknown.text, /Settings\W+(>|›|→)/);
+});
+
 test("persona template: copies none of its style and still helps", async (t) => {
   const { session } = start("maya@juniper.example");
   const persona = `# terrible mouse: Disaster Recovery Engineer
