@@ -73,8 +73,8 @@
     "id": "knowledge-base-citations",
     "milestone": 3,
     "description": "Answers from the knowledge base cite the article they came from",
-    "test": null,
-    "passes": false
+    "test": "test/help.test.ts",
+    "passes": true
   },
   {
     "id": "human-escalation",

@@ -6,8 +6,9 @@ presses Confirm.
 
 ![The agent explains why an export is stuck and waits for the customer to press Confirm](docs/images/chat-confirm.jpg)
 
-**Status:** work in progress. The agent handles stuck exports from start to finish. Help
-articles, handover to a human and a measured success rate are planned.
+**Status:** work in progress. The agent handles stuck exports from start to finish and
+answers how-to questions from help articles, naming the article. Handover to a human and a
+measured success rate are planned.
 [features.json](features.json) lists every feature and whether a test proves it.
 
 ## Why it is built this way

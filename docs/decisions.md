@@ -28,4 +28,6 @@ when a pull request makes a choice that someone would later question.
 | The chat page is plain HTML and JavaScript | One small page needs no framework, build step or dependency | A larger interface would need more structure |
 | The page answers in one piece, without streaming | The server stays simple | The customer waits several seconds and sees only "checking" |
 | Chats on the page live in memory | No new tables to protect | A restart ends every chat |
+| The agent picks a help article from a list of titles, without a search index | Five articles fit in the tool description, and nothing can be missed by a search | With many articles, the list gets long and a search is needed |
+| Code adds a missing article title to the answer | A source never depends on the model remembering it | A title can appear although the article did not help |
 | Notes live in the repository | They are reviewed together with the code | They must be updated in the same pull request |

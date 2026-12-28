@@ -45,6 +45,7 @@ flowchart LR
 | `src/agent/prompt.ts` | Tells the model how to investigate and what it may not do |
 | `src/agent/model.ts` | Connects to the Claude API |
 | `src/agent/tools.ts` | Describes the agent's tools and runs them for that customer |
+| `src/help/articles.ts` | Loads the help articles in `articles/` and adds a missing source to an answer |
 | `src/agent/actions.ts` | Holds the retry rules and carries out a confirmed retry |
 | `src/web/server.ts` | Serves the chat page and its JSON API, and keeps the open chats in memory |
 | `src/web/checks.ts` | Turns each tool call into a plain line for the side panel |
@@ -92,6 +93,13 @@ A retry that was already carried out stays, and the model is told about it next 
 
 A chat belongs to one customer from start to end, so switching customers starts a new chat.
 Restarting the server forgets all chats, and only the newest 100 are kept.
+
+## Answers from help articles
+
+The tool `read_help_article` lists every article by title, and the model opens the one that
+fits. If the answer does not name an article that was opened for it, code adds the title. So a
+source can be shown that the model opened but did not need, but none can be missing. To add an
+article, put a Markdown file in `articles/` whose first line is `# Title`.
 
 ## Spending limits
 
@@ -152,7 +160,7 @@ The planned parts, by milestone in `features.json`:
 
 ```mermaid
 flowchart LR
-  m3["3: Knowledge base,<br/>escalation, languages"]
+  m3["3: Escalation,<br/>flags, languages"]
   m3 --> m4["4: Evaluation on<br/>test conversations"]
   m4 --> m5["5: Performance<br/>dashboard"]
   m5 --> m6["6: Public demo<br/>and its limits"]

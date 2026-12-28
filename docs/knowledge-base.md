@@ -1,7 +1,7 @@
 # Knowledge base
 
 Back to [Project notes](home.md). This is for people working on the project. The
-help articles that the agent will cite are a separate, planned feature.
+help articles that the agent cites to customers are in `articles/`.
 
 ## Where to look for a symptom
 
