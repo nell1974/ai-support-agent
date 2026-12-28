@@ -99,6 +99,11 @@ its tool calls cost about $0.02 on 28 December 2026.
 - The prices are fixed in `src/agent/spending.ts`. Update them when the model changes.
 - The monthly limit in the Claude Console is still the last line of defence.
 
+`npm run simulate:attack` plays one day of spam with a scripted model, so it is free. With
+the limits above, a bot that writes every 5 seconds gets 33 of 17,280 messages answered, and
+a customer of another company gets all 24 answers. The day costs $1.30 instead of a
+calculated $396.09. The code is in `src/simulation.ts`.
+
 ## Safety boundaries
 
 - **Account separation:** every customer query filters on the account ID. The caller

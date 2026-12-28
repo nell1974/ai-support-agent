@@ -12,6 +12,7 @@
     "seed": "node scripts/seed.ts",
     "start": "node scripts/serve.ts",
     "chat": "node --env-file-if-exists=.env scripts/chat.ts",
+    "simulate:attack": "node scripts/simulate-attack.ts",
     "test": "node --test \"test/**/*.test.ts\"",
     "test:live": "node --env-file-if-exists=.env --test test/agent.live.ts",
     "check": "npm run typecheck && npm test"
