@@ -17,5 +17,9 @@ when a pull request makes a choice that someone would later question.
 | A feature passes only with a test | Progress stays honest | The check finds a missing test file, not a weak test |
 | The official Anthropic SDK is the first runtime dependency | It handles sign-in, retries and types for the model API | One package to keep up to date |
 | Agent tools call the API's router directly | The agent and the API share the same checks | The agent must run on the same computer as the database |
+| Our own agent loop on the Messages API | Confirmation and account limits sit in code we can test | We maintain the loop |
+| Claude Opus 5.6 at medium effort | A strong starting point to measure cheaper setups against | Costs more than smaller models, and Anthropic keeps requests for 30 days |
+| No automatic switch to another model after a refusal | Results must belong to one known model | The customer sees an error and can rephrase |
+| Normal tests use a scripted model | They are free, fast and the same every time | They prove the code's limits, not the model's reasoning. `npm run test:live` checks that |
 | One retry per export, enforced in code | A longer timeout that failed once is not the real fix | A person must handle rare cases where a second retry would help |
 | Notes live in the repository | They are reviewed together with the code | They must be updated in the same pull request |

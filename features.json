@@ -38,22 +38,22 @@
     "id": "agent-tool-loop",
     "milestone": 2,
     "description": "The agent diagnoses a stuck export by calling tools",
-    "test": null,
+    "test": "test/agent.live.ts",
     "passes": false
   },
   {
     "id": "action-confirmation",
     "milestone": 2,
     "description": "The agent cannot change anything until the customer confirms that exact action",
-    "test": null,
-    "passes": false
+    "test": "test/agent-session.test.ts",
+    "passes": true
   },
   {
     "id": "account-isolation",
     "milestone": 2,
     "description": "The agent can only read data of the signed-in customer's account",
-    "test": null,
-    "passes": false
+    "test": "test/agent-session.test.ts",
+    "passes": true
   },
   {
     "id": "knowledge-base-citations",

@@ -38,6 +38,23 @@ The API is read-only and listens on `http://127.0.0.1:3000`.
 Account lists are newest first and accept `limit` (default 50, at most 200). Add an
 id to the path of a job or API request to get only that one.
 
+## Chat with the agent
+
+The agent uses the Claude API, which is billed separately from a claude.ai plan.
+
+1. Create a key on <https://platform.claude.com/settings/keys>.
+2. Copy `.env.example` to `.env` and put the key after `ANTHROPIC_API_KEY=`. Git ignores `.env`.
+3. Start a chat, as Maya from Juniper & Oak or as another demo customer:
+
+```sh
+npm run seed
+npm run chat
+npm run chat -- ines@marlow.example
+```
+
+The agent asks before it changes anything. `npm run test:live` checks it against the real
+model, and `npm run seed` resets the demo data.
+
 ## How it is built
 
 The project is developed with Claude Code. Every change goes through a pull request
