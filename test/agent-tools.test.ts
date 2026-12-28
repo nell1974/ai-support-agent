@@ -41,12 +41,13 @@ test("tools return only the signed-in customer's rows, whatever the model asks f
     ["get_logs", { service: "exports", ref_id: "exp_1051" }],
     ["get_logs", { service: "exports", ref_id: "x&account_id=acc_marlow" }],
     ["get_logs", { service: "exports&ref_id=exp_1051", ref_id: null }],
+    ["list_api_requests", { account_id: "acc_pixel" }],
     ["propose_export_retry", { export_id: "exp_1051" }],
     ["propose_export_retry", { export_id: "' OR 1=1 --" }],
   ];
   for (const [name, input] of attempts) {
     const { content, action } = runTool(db, maya, name, input);
-    assert.doesNotMatch(content, /acc_marlow|glaze-photos/, `${name} ${JSON.stringify(input)}`);
+    assert.doesNotMatch(content, /acc_marlow|glaze-photos|acc_pixel|req_700/, `${name} ${JSON.stringify(input)}`);
     assert.equal(action, undefined);
   }
   assert.match(runTool(db, maya, "list_export_jobs", {}).content, /exp_1042/);
@@ -56,6 +57,16 @@ test("logs explain the stuck export", () => {
   const { content, isError } = runTool(db, maya, "get_logs", { service: "exports", ref_id: "exp_1042" });
   assert.equal(isError, false);
   assert.match(content, /ATTACHMENT_TIMEOUT/);
+});
+
+test("rejected API requests come with what was sent and what was wrong", () => {
+  const { content, isError } = runTool(db, signIn(db, "leo@pixel.example")!, "list_api_requests", {});
+  assert.equal(isError, false);
+  const { data } = JSON.parse(content) as { data: Record<string, unknown>[] };
+  assert.deepEqual(data.map(({ id, status }) => [id, status]), [["req_7003", 422], ["req_7002", 422], ["req_7001", 200]]);
+  assert.match(String(data[0]!.request_body), /"weight_kg":"0,8"/);
+  assert.match(String(data[0]!.response_body), /must be a number/);
+  assert.deepEqual(JSON.parse(runTool(db, maya, "list_api_requests", {}).content), { data: [], has_more: false });
 });
 
 test("bad tool calls become errors the model can read", () => {
