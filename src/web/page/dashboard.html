@@ -19,6 +19,7 @@
           <h2 id="tests-title">Test results</h2>
           <p id="tests-about" class="note"></p>
           <dl id="tiles"></dl>
+          <p class="more"><a href="/test-chats">Read every test chat and why it passed or failed</a></p>
         </section>
 
         <section class="card" aria-labelledby="bars-title">
@@ -41,6 +42,8 @@
           <h2 id="trust-title">How far to trust these numbers</h2>
           <ul>
             <li>Each version ran only once. Another run can give a different score.</li>
+            <li>Code checks the answers by looking for words. It cannot judge the tone, and it can miss a mistake.</li>
+            <li>The held-out conversations did not lead to any change, but Claude Code wrote them and read them after each run. New ones would be a stronger test.</li>
             <li>The customers are invented. Real customers will ask things that this test does not cover.</li>
             <li>The same AI coding tool, Claude Code, wrote both the agent and the test.</li>
             <li>A full score means the test is now too easy to show progress. It does not mean the agent makes no mistakes.</li>

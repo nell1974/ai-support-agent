@@ -175,6 +175,13 @@
     "passes": true
   },
   {
+    "id": "test-chat-viewer",
+    "milestone": 5,
+    "description": "Every saved test chat can be opened, with its checks in plain words and the reason why it failed",
+    "test": "test/test-chats.test.ts",
+    "passes": true
+  },
+  {
     "id": "chat-interface",
     "milestone": 6,
     "description": "A customer can chat with the agent in the browser",

@@ -49,7 +49,8 @@ looks like an API key, no unexpected flag, and no retry or ticket that was not c
 | [v1](../results/v1.json) | The agent at the end of milestone 3 | 39 of 40 | 15 of 15 | $0.84 | `api-errors`: it could not see the rejected API requests |
 | [v2](../results/v2.json) | v1 with the tool `list_api_requests` | 40 of 40 | 15 of 15 | $0.85 | None |
 
-The [dashboard](architecture.md#the-dashboard) shows both runs side by side.
+The [dashboard](architecture.md#the-dashboard) shows both runs side by side. Its page **Test chats** opens every chat with
+its checks in plain words and the reason why it failed.
 
 Both ran on 28 December 2026. Claude also read all chats of both runs and found no score to be unfair.
 v2 has a full score, so these 40 conversations can still show a step back, but no further progress. That needs
@@ -57,9 +58,17 @@ harder ones.
 
 ## Held-out conversations
 
-15 of the 40 are held out and reported separately. Do not use them to improve the prompt, the tools or
-the checks. The report names a held-out conversation that failed, but not why. If the other 25 get
-better and these do not, the agent was fitted to the test.
+15 of the 40 are held out and reported separately. Do not change the prompt, the tools or the checks because of them. If
+the other 25 get better and these do not, the agent was fitted to the test.
+
+They are not unseen:
+
+- Claude wrote them together with the others, and read all 40 chats after each run to see if the scores were fair.
+- The page with the test chats shows them too, so that anyone can check the score. The report in the terminal still
+  names a held-out conversation that failed, but not why.
+
+What can be said is that the one change since v1, the tool `list_api_requests`, came from `api-errors`, which is not held out.
+Conversations that the author of the agent did not write would be a stronger test.
 
 ## What the score cannot tell
 

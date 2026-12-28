@@ -29,10 +29,10 @@ const result = (id: string, outcome: Result["outcome"], more: Partial<Result> = 
   id, goal: "solve", heldOut: false, outcome, problems: [], usd: 0.02, waitedMs: [2_000], notes: [], tools: [],
   chat: [{ role: "customer", text: `Question ${id}` }, { role: "agent", text: `Answer ${id}` }], ...more,
 });
-const run = (name: string, ...results: Result[]): SavedRun => ({ name, about: "", ranOn: "2027-01-15", results });
+const run = (name: string, ...results: Result[]): SavedRun => ({ name, about: "", ranOn: "2027-01-15", model: "test", version: "test", results });
 
 test("the page and its files load", async () => {
-  for (const path of ["/dashboard", "/dashboard.js", "/dashboard.css"]) assert.equal((await fetch(base + path)).status, 200, path);
+  for (const path of ["/dashboard", "/dashboard.js", "/dashboard.css", "/shared.js"]) assert.equal((await fetch(base + path)).status, 200, path);
 });
 
 test("the dashboard has resolution, handover, mistakes, cost and time of both saved runs", async () => {
@@ -57,9 +57,9 @@ test("it shows which conversation changed between the versions, with both answer
   assert.match(second.answer, /wrong format/);
 });
 
-test("the text of a held-out conversation is never shown", () => {
+test("a held-out conversation that changed is marked as held out", () => {
   const { changes } = testResults([run("A", result("x", "wrong answer", { heldOut: true })), run("B", result("x", "correct", { heldOut: true }))]);
-  assert.deepEqual(changes, [{ id: "x", heldOut: true, runs: [{ name: "A", outcome: "wrong answer" }, { name: "B", outcome: "correct" }] }]);
+  assert.deepEqual(changes.map(({ id, heldOut, runs }) => [id, heldOut, runs.map(({ outcome }) => outcome)]), [["x", true, ["wrong answer", "correct"]]]);
 });
 
 test("runs with different questions cannot be compared", () => {
